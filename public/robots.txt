@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sarvagya-singh.vercel.app/sitemap.xml

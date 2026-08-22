@@ -1,0 +1,110 @@
+/*
+  Print / PDF styles. Loaded via <link media="print"> and also togglable on-screen
+  through the [data-print-preview] attribute so pagination can be checked without the
+  print dialog (see /resume?print=1).
+*/
+@media print {
+  /* Shrink the whole rem scale so text AND spacing compress together to two pages. */
+  html {
+    font-size: 8.4pt;
+  }
+  body {
+    line-height: 1.32;
+  }
+  h1 {
+    font-size: 20pt !important;
+    line-height: 1.1 !important;
+  }
+  h2 {
+    font-size: 11pt !important;
+  }
+  h3 {
+    font-size: 11.5pt !important;
+  }
+  /* Tighten the generous on-screen vertical rhythm for print. */
+  main :where(section, header) {
+    margin-top: 0.5rem !important;
+    padding: 0 !important;
+  }
+  main [data-print-block] + [data-print-block] {
+    margin-top: 0.6rem !important;
+  }
+
+  :root,
+  [data-theme='dark'] {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --elevated: #ffffff;
+    --hairline: rgba(0, 0, 0, 0.2);
+    --hairline-strong: rgba(0, 0, 0, 0.35);
+    --fg: #000000;
+    --secondary: #1a1a1a;
+    --muted: #3a3a3a;
+    --accent: #000000;
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    background: transparent !important;
+  }
+
+  [data-print-hide],
+  header[data-site-header],
+  footer[data-site-footer],
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  [data-print-block] {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  [data-collapsible] {
+    display: block !important;
+    height: auto !important;
+    opacity: 1 !important;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: #333;
+    word-break: break-all;
+  }
+
+  a[data-no-print-url]::after {
+    content: '' !important;
+  }
+
+  @page {
+    margin: 14mm;
+    size: A4;
+  }
+}
+
+/* On-screen print preview (?print=1) reuses the same rules. */
+[data-print-preview] [data-print-hide],
+[data-print-preview] header[data-site-header],
+[data-print-preview] footer[data-site-footer] {
+  display: none !important;
+}

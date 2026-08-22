@@ -1,0 +1,59 @@
+import { Suspense, useEffect, useRef } from 'react';
+import { useLocation, useOutlet } from 'react-router-dom';
+import { LazyMotion, domAnimation } from 'motion/react';
+import { Nav } from './Nav';
+import { Footer } from './Footer';
+import { SkipLink } from './SkipLink';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+
+/**
+ * App shell / layout route. Provides the LazyMotion feature bundle once, the skip
+ * link, header and footer, and — on client-side navigation — a scroll reset, focus
+ * move to the new page heading, and a short CSS cross-fade.
+ *
+ * The page transition is a pure CSS keyframe keyed to the pathname, NOT
+ * AnimatePresence. A mode="wait" AnimatePresence unmounts the old <main> before
+ * mounting the new one, which intermittently leaves the footer with no main above
+ * it for a frame — a large, flaky layout shift. A keyed CSS fade never removes the
+ * main from the tree, so layout stays stable (CLS 0) while still cross-fading.
+ */
+export function Shell() {
+  const location = useLocation();
+  const outlet = useOutlet();
+  const reduced = usePrefersReducedMotion();
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (location.hash) {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el) {
+        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    mainRef.current?.querySelector<HTMLElement>('h1')?.focus();
+  }, [location.pathname, location.hash, reduced]);
+
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <SkipLink />
+      <Nav />
+      <main
+        id="main"
+        ref={mainRef}
+        key={location.pathname}
+        tabIndex={-1}
+        className="page-enter pt-16 outline-none"
+      >
+        <Suspense fallback={null}>{outlet}</Suspense>
+      </main>
+      <Footer />
+    </LazyMotion>
+  );
+}

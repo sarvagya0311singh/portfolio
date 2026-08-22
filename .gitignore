@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+*.local
+.DS_Store
+.env
+.env.*
+!.env.example
+stats.html
+
+# Generated OG images + apple-touch-icon are produced at build (prebuild).
+public/og/*.png
+public/apple-touch-icon.png

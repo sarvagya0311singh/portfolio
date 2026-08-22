@@ -1,0 +1,13 @@
+{
+  "name": "Sarvagya Singh — Frontend Engineer",
+  "short_name": "Sarvagya Singh",
+  "description": "Portfolio of Sarvagya Singh, a frontend-leaning full-stack engineer and team lead.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
