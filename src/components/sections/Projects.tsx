@@ -6,7 +6,6 @@ import { ImagePlaceholder } from '@/components/primitives/ImagePlaceholder';
 import { Media } from '@/components/primitives/Media';
 import { StatusDot } from '@/components/widgets/StatusDot';
 import { ArrowUpRight, ArrowRight } from '@/components/icons';
-import { cn } from '@/lib/cn';
 import type { Project } from '@/types/content';
 
 const featured = projects.filter((p) => p.featured);
@@ -17,12 +16,17 @@ export function Projects() {
       id="projects"
       index="03"
       label="Projects"
-      title="Selected builds, and the thinking behind them."
+      title={
+        <span className="font-serif text-[1.15em] italic tracking-normal">
+          Selected builds, and the thinking behind them.
+        </span>
+      }
+      wide
     >
-      <div className="space-y-16 md:space-y-24">
+      <div className="space-y-24 md:space-y-32">
         {featured.map((project, i) => (
           <Reveal key={project.slug}>
-            <ProjectCard project={project} n={i + 1} total={featured.length} flip={i % 2 === 1} />
+            <ProjectCard project={project} n={i + 1} total={featured.length} />
           </Reveal>
         ))}
       </div>
@@ -30,50 +34,64 @@ export function Projects() {
   );
 }
 
-function ProjectCard({
-  project,
-  n,
-  total,
-  flip,
-}: {
-  project: Project;
-  n: number;
-  total: number;
-  flip: boolean;
-}) {
+/** Circular "PROJET NN |0T" badge, jcedrik-style. */
+function ProjectBadge({ n, total }: { n: number; total: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative grid h-24 w-24 shrink-0 place-items-center rounded-full border border-accent/40"
+      style={{
+        background:
+          'radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 68%)',
+      }}
+    >
+      <span className="absolute inset-1.5 rounded-full ring-1 ring-inset ring-accent/15" />
+      <span className="text-center leading-none">
+        <span className="block font-mono text-[0.5rem] uppercase tracking-[0.28em] text-muted">
+          Projet
+        </span>
+        <span className="mt-1.5 block font-mono text-2xl font-bold text-fg tnum">
+          {String(n).padStart(2, '0')}
+        </span>
+        <span className="mt-0.5 block font-mono text-[0.5rem] text-muted tnum">
+          |{String(total).padStart(2, '0')}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function ProjectCard({ project, n, total }: { project: Project; n: number; total: number }) {
   const challenge = project.caseStudy?.challenges[0]?.challenge;
   const topMetric = project.metrics[0];
   const liveLink = project.links.find((l) => l.kind === 'live');
 
   return (
-    <article className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-      {/* Visual */}
-      <div className={cn('min-w-0', flip && 'md:order-2')}>
+    <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+      {/* Visual — larger, on the left. */}
+      <div className="min-w-0">
         {project.cover ? (
           <Media
             src={project.cover.src}
             alt={project.cover.alt}
             aspectRatio="4 / 3"
-            className="rounded-xl"
+            className="rounded-2xl border border-hairline shadow-[var(--shadow)]"
           />
         ) : (
           <ImagePlaceholder label={`IMG://${String(n).padStart(2, '0')}`} aspect="4 / 3" />
         )}
       </div>
 
-      {/* Details */}
-      <div className={cn('min-w-0', flip && 'md:order-1')}>
-        <div className="flex items-center gap-3 font-mono text-xs text-muted">
-          <span className="tnum">
-            {String(n).padStart(2, '0')} <span className="text-hairline-strong">/</span>{' '}
-            {String(total).padStart(2, '0')}
+      {/* Details — on the right. */}
+      <div className="min-w-0">
+        <div className="flex items-center gap-5">
+          <ProjectBadge n={n} total={total} />
+          <span className="inline-flex items-center rounded-full border border-hairline px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-accent">
+            {project.category ?? project.kind}
           </span>
-          {project.category && (
-            <span className="uppercase tracking-[0.12em] text-accent">{project.category}</span>
-          )}
         </div>
 
-        <h3 className="mt-3 text-h2 font-semibold leading-[1.05] tracking-[-0.02em]">
+        <h3 className="mt-6 text-h2 font-semibold leading-[1.05] tracking-[-0.02em]">
           {project.title}
         </h3>
 
@@ -82,19 +100,21 @@ function ProjectCard({
           <StatusDot status={project.status} />
         </div>
 
-        <p className="mt-4 max-w-[56ch] text-lead leading-relaxed text-secondary text-pretty">
+        <p className="mt-4 max-w-[52ch] text-lead leading-relaxed text-secondary text-pretty">
           {project.tagline}
         </p>
 
         {challenge && (
-          <p className="mt-4 max-w-[56ch] text-sm leading-relaxed text-muted">
-            <span className="font-mono uppercase tracking-wide text-fg">Challenge:</span>{' '}
-            {challenge}
-          </p>
+          <div className="mt-5 border-l-2 border-hairline-strong pl-4">
+            <p className="max-w-[52ch] text-sm leading-relaxed text-muted">
+              <span className="font-mono uppercase tracking-wide text-fg">Challenge:</span>{' '}
+              {challenge}
+            </p>
+          </div>
         )}
 
         {topMetric && (
-          <p className="mt-4 font-mono text-sm">
+          <p className="mt-5 font-mono text-sm">
             <span className="text-accent">{topMetric.value}</span>{' '}
             <span className="text-secondary">{topMetric.label}</span>
           </p>
@@ -111,27 +131,27 @@ function ProjectCard({
           ))}
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <RouterLink
-            to={`/work/${project.slug}`}
-            className="group inline-flex items-center gap-2 font-mono text-sm uppercase tracking-[0.1em] text-fg transition-colors hover:text-accent"
+        {/* Full-width open-case button. */}
+        <RouterLink
+          to={`/work/${project.slug}`}
+          className="group mt-8 flex items-center justify-between rounded-xl border border-hairline px-5 py-4 font-mono text-sm uppercase tracking-[0.1em] text-fg transition-colors hover:border-accent hover:text-accent"
+        >
+          Open case
+          <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+        </RouterLink>
+
+        {liveLink && (
+          <a
+            href={liveLink.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-secondary transition-colors hover:text-accent"
           >
-            Open case
-            <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-          </RouterLink>
-          {liveLink && (
-            <a
-              href={liveLink.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-sm text-secondary transition-colors hover:text-accent"
-            >
-              {liveLink.label}
-              <ArrowUpRight className="text-[0.85em]" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          )}
-        </div>
+            {liveLink.label}
+            <ArrowUpRight className="text-[0.85em]" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        )}
       </div>
     </article>
   );

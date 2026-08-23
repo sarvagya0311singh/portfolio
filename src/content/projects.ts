@@ -4,7 +4,7 @@ export const projects: Project[] = [
   {
     slug: 'wanderplot',
     title: 'WanderPlot',
-    category: 'AI Product',
+    category: 'AI · Full-Stack Web App',
     tagline:
       'An AI travel planner for India that turns your vibe, budget and month into a real, day-by-day itinerary — grounded in places that actually exist.',
     year: '2026',
