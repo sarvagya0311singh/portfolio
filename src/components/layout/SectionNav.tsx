@@ -34,7 +34,7 @@ export function SectionNav() {
         const top = el.offsetTop;
         const h = el.offsetHeight || 1;
         const p = Math.max(0, Math.min(1, (ref - top) / h));
-        if (fill) fill.style.transform = `scaleY(${p})`;
+        if (fill) fill.style.transform = `scaleX(${p})`;
         if (top <= ref) current = i;
       }
       setActive((prev) => (prev === current ? prev : current));
@@ -84,13 +84,13 @@ export function SectionNav() {
                 aria-current={isActive ? 'true' : undefined}
                 className="grid min-h-[44px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
               >
-                <span className="relative block h-10 w-1.5 overflow-hidden rounded-full bg-hairline-strong">
+                <span className="relative block h-1.5 w-10 overflow-hidden rounded-full bg-hairline-strong">
                   <span
                     ref={(el) => {
                       fillRefs.current[i] = el;
                     }}
-                    className="absolute inset-0 origin-top rounded-full bg-accent"
-                    style={{ transform: 'scaleY(0)' }}
+                    className="absolute inset-0 origin-left rounded-full bg-accent"
+                    style={{ transform: 'scaleX(0)' }}
                   />
                 </span>
               </button>

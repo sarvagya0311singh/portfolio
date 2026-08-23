@@ -44,15 +44,9 @@ export function Section({
               {index}
             </span>
 
-            <div className="flex items-center gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              <span className="font-mono text-xs uppercase tracking-[0.28em] text-accent tnum">
-                {index}
-              </span>
-            </div>
-
-            {/* Section name = the big, glittery heading. */}
-            <h2 className="shimmer-text relative mt-4 text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[1.0] tracking-[-0.03em]">
+            {/* Section name = the big, glittery heading. The section number shows only
+                once, as the large ghost numeral above-right. */}
+            <h2 className="shimmer-text relative text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[1.0] tracking-[-0.03em]">
               {label}
             </h2>
 
