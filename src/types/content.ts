@@ -15,6 +15,7 @@ export interface Profile {
   name: string;
   shortName: string;
   role: string;
+  positioning: string;
   seniority: string;
   location: string;
   timezone: string;
@@ -24,6 +25,7 @@ export interface Profile {
   subheadline: string;
   bioShort: string;
   bioLong: string[];
+  connectLine: string; // one-line invitation shown in the Contact / Let's Connect section
   email: string;
   phone?: string;
   socials: Social[];
@@ -92,6 +94,8 @@ export interface CaseStudy {
 export interface Project {
   slug: string;
   title: string;
+  /** Short mono category shown above the title, e.g. "AI Product", "Design System". */
+  category?: string;
   tagline: string;
   year: string;
   kind: ProjectKind;

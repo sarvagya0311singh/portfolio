@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { m } from 'motion/react';
 import { profile } from '@/content/profile';
 import { useHeaderVisibility } from '@/hooks/useHeaderVisibility';
@@ -9,15 +9,16 @@ import { Close, Menu } from '@/components/icons';
 import { cn } from '@/lib/cn';
 
 const NAV_ITEMS = [
-  { label: 'Work', to: '/work' },
-  { label: 'About', to: '/about' },
-  { label: 'Resume', to: '/resume' },
+  { label: 'About', to: '/#about' },
+  { label: 'Journey', to: '/#journey' },
+  { label: 'Projects', to: '/#projects' },
+  { label: 'Skills', to: '/#skills' },
+  { label: 'Connect', to: '/#connect' },
 ];
 
 export function Nav() {
   const { scrolled, hidden } = useHeaderVisibility();
   const location = useLocation();
-  const navigate = useNavigate();
   const isHome = location.pathname === '/';
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -170,16 +171,14 @@ export function Nav() {
               {item.label}
             </NavLink>
           ))}
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              navigate('/#contact');
-            }}
-            className="border-b border-hairline py-4 text-left text-h3 font-medium text-fg"
+          <a
+            href={profile.resumePdf}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-b border-hairline py-4 text-h3 font-medium text-fg"
           >
-            Contact
-          </button>
+            Résumé
+          </a>
           <div className="mt-6">
             <ThemeToggle />
           </div>

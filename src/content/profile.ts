@@ -4,6 +4,7 @@ export const profile: Profile = {
   name: 'Sarvagya Singh',
   shortName: 'SS',
   role: 'Frontend-leaning Full Stack Engineer',
+  positioning: 'Games × Enterprise',
   seniority: 'Senior Member of Technical Staff · Team Lead',
   location: 'Noida, India',
   timezone: 'Asia/Kolkata',
@@ -20,6 +21,8 @@ export const profile: Profile = {
     'I care about the parts users never see: reusable component libraries that keep internal apps consistent, Redux and Context state that survives complex data-driven workflows, Node and Express services wired to internal microservices, and deployments on AWS with Docker. Good frontend is mostly good architecture with a coat of paint.',
     'I work AI-first, as a practice rather than a talking point. On WanderPlot I used Claude across architecture, backend and frontend, but the real engineering was making an LLM cheap and fast: TTL caching, Redis single-flight coalescing, and a deterministic scoring engine that keeps the model out of decisions it is bad at. That took repeat itinerary loads from ten seconds to under fifty milliseconds.',
   ],
+  connectLine:
+    "Open to new roles and the occasional side-quest. If you're building something new, I'd like to hear about it.",
   email: 'psarvagyasingh@gmail.com',
   phone: '+91-9516718577',
   socials: [

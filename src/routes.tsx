@@ -1,20 +1,16 @@
 import type { RouteRecord } from 'vite-react-ssg';
 import { Shell } from '@/components/layout/Shell';
 import Home from '@/pages/Home';
-import Work from '@/pages/Work';
 import CaseStudy from '@/pages/CaseStudy';
-import About from '@/pages/About';
 import Resume from '@/pages/Resume';
 import NotFound from '@/pages/NotFound';
 import { projects } from '@/content/projects';
 
 /*
-  Pages are imported eagerly rather than via React.lazy. With prerendered SSG, a
-  lazy route makes React briefly show a Suspense fallback during hydration —
-  replacing the already-painted static content and causing a large layout shift.
-  The pages are only a few KB each, so folding them into the main chunk costs
-  almost nothing and keeps CLS at zero. Framer Motion is still split into its own
-  chunk (see vite.config manualChunks) and loaded via LazyMotion.
+  Single-page scroll home (Hero · About · Journey · Projects · Skills · Connect),
+  plus a prerendered "open case" page per project and a print-ready resume. Pages
+  are imported eagerly — a lazy route makes React flash a Suspense fallback during
+  hydration on the prerendered HTML, causing a layout shift. They're small.
 */
 export const routes: RouteRecord[] = [
   {
@@ -23,13 +19,11 @@ export const routes: RouteRecord[] = [
     entry: 'src/components/layout/Shell.tsx',
     children: [
       { index: true, Component: Home },
-      { path: 'work', Component: Work },
       {
         path: 'work/:slug',
         Component: CaseStudy,
         getStaticPaths: () => projects.map((p) => `work/${p.slug}`),
       },
-      { path: 'about', Component: About },
       { path: 'resume', Component: Resume },
       { path: '404', Component: NotFound },
       { path: '*', Component: NotFound },

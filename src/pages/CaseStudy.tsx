@@ -65,10 +65,10 @@ export default function CaseStudy() {
 
       <Container className="py-16 md:py-24">
         <RouterLink
-          to="/work"
+          to="/#projects"
           className="inline-flex items-center gap-1.5 font-mono text-xs text-secondary transition-colors hover:text-accent"
         >
-          ← Back to work
+          ← Back to projects
         </RouterLink>
 
         <header className="mt-8 border-b border-hairline pb-10">

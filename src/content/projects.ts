@@ -4,6 +4,7 @@ export const projects: Project[] = [
   {
     slug: 'wanderplot',
     title: 'WanderPlot',
+    category: 'AI Product',
     tagline: 'An AI trip planner for India that stays cheap and fast under an LLM.',
     year: '2026',
     kind: 'product',
@@ -76,6 +77,7 @@ export const projects: Project[] = [
   {
     slug: 'octro-back-office',
     title: 'Octro Back Office',
+    category: 'Enterprise React',
     tagline: 'Making a high-traffic internal tool fast enough to change how support works.',
     year: '2024',
     kind: 'internal',
@@ -128,6 +130,7 @@ export const projects: Project[] = [
   {
     slug: 'react-design-system',
     title: 'Internal React Design System',
+    category: 'Design System',
     tagline: 'A reusable component library so every internal app behaves like one product.',
     year: '2024',
     kind: 'internal',
@@ -170,6 +173,7 @@ export const projects: Project[] = [
   {
     slug: 'lts-slots-intelligent-lobby',
     title: 'LTS Slots & Intelligent Lobby',
+    category: 'Game · Live Ops',
     tagline: 'Slot and app modules for a live game, and a lobby that moved revenue.',
     year: '2024',
     kind: 'game',
