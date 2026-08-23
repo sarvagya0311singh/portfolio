@@ -59,7 +59,7 @@ export function SectionNav() {
   return (
     <nav
       aria-label="Sections"
-      className="fixed right-1 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
+      className="fixed right-0.5 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
     >
       <ul className="flex flex-col">
         {SECTIONS.map((s, i) => {
@@ -69,7 +69,7 @@ export function SectionNav() {
               {/* label sits fully to the LEFT of the bar (right-full) so they never overlap */}
               <span
                 className={cn(
-                  'pointer-events-none absolute right-full mr-1.5 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-opacity duration-200',
+                  'pointer-events-none absolute right-full mr-[3px] whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-opacity duration-200',
                   isActive
                     ? 'text-accent opacity-100'
                     : 'text-secondary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
