@@ -312,6 +312,39 @@
   }
 }
 
+/*
+  Journey timeline active states. Toggled on scroll (JourneyTimeline) as the
+  gradient fill passes each node — the card border lights, the diamond fills, and
+  the connector colours. Plain rules (outside @layer) so they win over utilities.
+*/
+.journey-card {
+  transition:
+    border-color 0.35s var(--ease-standard),
+    box-shadow 0.35s var(--ease-standard);
+}
+.journey-card.is-active {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent), var(--shadow);
+}
+.jn-diamond {
+  background-color: var(--color-hairline-strong);
+  border-color: var(--color-canvas);
+  transition:
+    background-color 0.35s var(--ease-standard),
+    box-shadow 0.35s var(--ease-standard);
+}
+.journey-node.is-active .jn-diamond {
+  background-color: var(--color-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.jn-connector {
+  background-color: var(--color-hairline-strong);
+  transition: background-color 0.35s var(--ease-standard);
+}
+.journey-node.is-active .jn-connector {
+  background-color: var(--color-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
