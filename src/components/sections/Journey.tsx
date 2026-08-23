@@ -1,5 +1,6 @@
 import { journey, journeyIntro, type JourneyEntry, type JourneyKind } from '@/content/journey';
 import { Section } from './Section';
+import { TimelineLine } from './TimelineLine';
 import { Reveal, RevealItem } from '@/components/primitives/Reveal';
 import { formatDuration, formatMonthYear } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -27,12 +28,9 @@ export function Journey() {
     >
       <Reveal stagger>
         <ol className="relative mx-auto max-w-4xl">
-          {/* The partition: left rail on mobile, centre line from lg up. Spans the
-              whole list, so it grows with every entry. */}
-          <span
-            aria-hidden="true"
-            className="absolute bottom-3 left-2 top-3 w-px bg-hairline-strong lg:left-1/2 lg:-translate-x-1/2"
-          />
+          {/* The partition: a scroll-driven colour line (track + gradient fill that
+              follows your scroll). Left rail on mobile, centre line from lg up. */}
+          <TimelineLine />
           {journey.map((entry, i) => (
             <RevealItem as="li" key={`${entry.org}-${entry.start}`}>
               <Entry entry={entry} n={i + 1} />
