@@ -15,9 +15,6 @@ const ROLE = 'Frontend-leaning Full Stack Engineer';
 // Kept in sync with src/content/projects.ts (build tooling; not imported to avoid a TS loader).
 const PROJECTS = [
   { slug: 'wanderplot', title: 'WanderPlot', metric: '10s → 50ms repeat load' },
-  { slug: 'octro-back-office', title: 'Octro Back Office', metric: '50% faster support' },
-  { slug: 'react-design-system', title: 'Internal React Design System', metric: 'One shared library' },
-  { slug: 'lts-slots-intelligent-lobby', title: 'LTS Slots & Intelligent Lobby', metric: '+11% revenue' },
 ];
 
 const PAGES = [

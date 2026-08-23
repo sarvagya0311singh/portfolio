@@ -247,24 +247,35 @@ export default function CaseStudy() {
           </p>
         )}
 
-        {/* Prev / next, wrapping at both ends. */}
-        <nav
-          aria-label="More projects"
-          className="mt-20 grid gap-4 border-t border-hairline pt-8 sm:grid-cols-2"
-        >
-          <RouterLink to={`/work/${prev.slug}`} className="group text-left">
-            <span className="font-mono text-xs text-muted">← Previous</span>
-            <div className="mt-1 text-h3 font-semibold text-fg transition-colors group-hover:text-accent">
-              {prev.title}
-            </div>
-          </RouterLink>
-          <RouterLink to={`/work/${next.slug}`} className="group sm:text-right">
-            <span className="font-mono text-xs text-muted">Next →</span>
-            <div className="mt-1 text-h3 font-semibold text-fg transition-colors group-hover:text-accent">
-              {next.title}
-            </div>
-          </RouterLink>
-        </nav>
+        {/* Prev / next, wrapping at both ends. Hidden when there's a single project. */}
+        {projects.length > 1 ? (
+          <nav
+            aria-label="More projects"
+            className="mt-20 grid gap-4 border-t border-hairline pt-8 sm:grid-cols-2"
+          >
+            <RouterLink to={`/work/${prev.slug}`} className="group text-left">
+              <span className="font-mono text-xs text-muted">← Previous</span>
+              <div className="mt-1 text-h3 font-semibold text-fg transition-colors group-hover:text-accent">
+                {prev.title}
+              </div>
+            </RouterLink>
+            <RouterLink to={`/work/${next.slug}`} className="group sm:text-right">
+              <span className="font-mono text-xs text-muted">Next →</span>
+              <div className="mt-1 text-h3 font-semibold text-fg transition-colors group-hover:text-accent">
+                {next.title}
+              </div>
+            </RouterLink>
+          </nav>
+        ) : (
+          <nav className="mt-20 border-t border-hairline pt-8">
+            <RouterLink
+              to="/#projects"
+              className="group inline-flex items-center gap-2 font-mono text-sm text-secondary transition-colors hover:text-accent"
+            >
+              ← Back to projects
+            </RouterLink>
+          </nav>
+        )}
       </Container>
     </>
   );
