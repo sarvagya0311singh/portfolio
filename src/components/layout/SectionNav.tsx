@@ -72,7 +72,7 @@ export function SectionNav() {
                   'pointer-events-none absolute right-full mr-[3px] whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-opacity duration-200',
                   isActive
                     ? 'text-accent opacity-100'
-                    : 'text-secondary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                    : 'text-secondary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
                 )}
               >
                 {s.label}
