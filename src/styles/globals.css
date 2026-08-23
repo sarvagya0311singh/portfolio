@@ -277,11 +277,13 @@
     }
   }
   .shimmer-text {
+    /* Green → cyan glint → green. No white; a brighter aqua band rides across the
+       jade base for a glittery sweep. */
     background-image: linear-gradient(
       100deg,
-      var(--color-fg) 42%,
-      color-mix(in srgb, var(--color-accent) 85%, white) 50%,
-      var(--color-fg) 58%
+      var(--color-accent) 34%,
+      #67e8f9 50%,
+      var(--color-accent) 66%
     );
     background-size: 220% auto;
     background-position: 100% center;
@@ -289,7 +291,7 @@
     -webkit-background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    animation: shimmerSweep 5.5s linear infinite;
+    animation: shimmerSweep 3s linear infinite;
   }
 }
 
@@ -297,8 +299,8 @@
   .shimmer-text {
     animation: none;
     background: none;
-    color: var(--color-fg);
-    -webkit-text-fill-color: var(--color-fg);
+    color: var(--color-accent);
+    -webkit-text-fill-color: var(--color-accent);
   }
 }
 
