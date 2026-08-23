@@ -38,8 +38,7 @@ export const journey: JourneyEntry[] = [
     title: 'Senior Member of Technical Staff · Team Lead',
     org: 'Octro Inc.',
     location: 'Noida',
-    detail:
-      'Lead six engineers across slots, app and back office; own the LTS app module; work AI-first.',
+    // TODO(sarvagya): add the work-experience detail you want here.
   },
   // Add the next role, degree, or certification here and the timeline extends itself.
 ];
