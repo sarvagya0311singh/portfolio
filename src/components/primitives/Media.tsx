@@ -31,7 +31,17 @@ export function Media({
   className,
 }: ImageProps) {
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
   const decorative = alt === '';
+
+  // Catch images that finished loading (e.g. from cache) before onLoad attached.
+  useEffect(() => {
+    if (imgRef.current?.complete) setLoaded(true);
+  }, [src]);
+
+  // The fade-in is only meaningful with a blur-up placeholder; without one the
+  // image shows immediately (and stays visible with JS disabled).
+  const visible = !blurDataURL || loaded;
 
   return (
     <span
@@ -50,6 +60,7 @@ export function Media({
           <source key={s.type} srcSet={s.srcSet} type={s.type} />
         ))}
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           width={width}
@@ -61,7 +72,7 @@ export function Media({
           aria-hidden={decorative || undefined}
           className={cn(
             'h-full w-full object-cover transition-opacity duration-500',
-            loaded ? 'opacity-100' : 'opacity-0'
+            visible ? 'opacity-100' : 'opacity-0'
           )}
         />
       </picture>
