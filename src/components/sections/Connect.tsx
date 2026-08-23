@@ -78,7 +78,7 @@ export function Connect() {
                 Résumé
               </span>
               <span className="mt-0.5 block text-sm text-fg group-hover:text-accent">
-                Download PDF
+                Download CV
               </span>
             </span>
             <Download className="text-muted transition-colors group-hover:text-accent" />

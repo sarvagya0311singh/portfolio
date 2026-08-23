@@ -30,6 +30,11 @@ export const profile: Profile = {
       href: 'https://www.linkedin.com/in/sarvagya-singh-a4bb901a3/',
       handle: 'sarvagya-singh',
     },
+    {
+      label: 'GitHub',
+      href: 'https://github.com/sarvagya0311singh',
+      handle: 'sarvagya0311singh',
+    },
   ],
   resumePdf: '/resume/Sarvagya-Singh-Frontend-Engineer-2026.pdf',
   ogImage: '/og/home.png',
