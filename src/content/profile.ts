@@ -21,7 +21,7 @@ export const profile: Profile = {
     'A lot of how I work comes from outside the code. Football taught me team spirit and the discipline of showing up; snooker taught me to slow down and focus on one shot at a time. In college I was secretary of the Organisation Committee, which is where I found I genuinely enjoy bringing people together and keeping the details in order — and that I can lead a team calmly when it counts. I do my best work in a group, moving toward something bigger and staying steady while it comes together.',
   ],
   connectLine:
-    "Open to new roles and the occasional side-quest. If you're building something new, I'd like to hear about it.",
+    "If you're building something where taste and range both matter — games, product, or the messy internal tooling in between — I'd like to hear about it. Roles, collaborations, or just a good problem worth chewing on: this reaches me, and I reply.",
   email: 'psarvagyasingh@gmail.com',
   phone: '+91-9516718577',
   socials: [

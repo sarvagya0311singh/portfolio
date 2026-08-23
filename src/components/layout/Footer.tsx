@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { profile } from '@/content/profile';
 import { ArrowUp } from '@/components/icons';
-import { formatShortDate } from '@/lib/format';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 function LiveClock() {
@@ -44,18 +43,6 @@ export function Footer() {
       <div className="mx-auto grid max-w-[87.5rem] gap-8 px-[var(--spacing-gutter)] md:grid-cols-3">
         <div className="space-y-2">
           <LiveClock />
-          <p>
-            Built with React, Vite, TypeScript and Tailwind —{' '}
-            <a
-              href={profile.socials[0]?.href ?? '/'}
-              className="underline decoration-hairline-strong hover:text-accent"
-            >
-              say hello
-            </a>
-          </p>
-          <p className="text-muted">
-            v{__GIT_SHA__} · built {formatShortDate(__BUILD_TIME__)}
-          </p>
         </div>
 
         <div className="space-y-2 md:text-center">
