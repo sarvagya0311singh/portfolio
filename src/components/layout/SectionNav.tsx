@@ -59,7 +59,7 @@ export function SectionNav() {
   return (
     <nav
       aria-label="Sections"
-      className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
+      className="fixed right-2 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
     >
       <ul className="flex flex-col">
         {SECTIONS.map((s, i) => {
