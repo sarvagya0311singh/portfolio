@@ -82,7 +82,7 @@ export function SectionNav() {
                 onClick={() => go(s.id)}
                 aria-label={`Go to ${s.label}`}
                 aria-current={isActive ? 'true' : undefined}
-                className="grid min-h-[32px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
+                className="grid min-h-[22px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
               >
                 <span className="relative block h-1.5 w-10 overflow-hidden rounded-full bg-hairline-strong">
                   <span
