@@ -31,7 +31,10 @@ export function Section({
   className,
 }: SectionProps) {
   return (
-    <section id={id} className={cn('mt-24 pb-8 pt-0 md:mt-40', className)}>
+    <section
+      id={id}
+      className={cn('mt-8 flex min-h-[100svh] flex-col justify-start pb-8 pt-0', className)}
+    >
       <Container wide={wide}>
         <Reveal>
           <div className="relative mb-10 border-t border-hairline pt-5 md:mb-16">
