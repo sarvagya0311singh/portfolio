@@ -12,11 +12,6 @@ const KIND: Record<JourneyKind, { prefix: string; dot: string; text: string }> =
 
 // Derived from the array — add an entry and everything renumbers/re-spans.
 const total = journey.length;
-const startYear = journey.reduce(
-  (min, e) => Math.min(min, Number(e.start.slice(0, 4)) || min),
-  Number.POSITIVE_INFINITY
-);
-const sinceLabel = Number.isFinite(startYear) ? `Since ${startYear}` : '';
 
 export function Journey() {
   return (
@@ -24,24 +19,12 @@ export function Journey() {
       id="journey"
       index="02"
       label="My Journey"
-      title="How I got here — and where it's still going."
-      intro={journeyIntro}
+      title={
+        <span className="font-serif text-[1.15em] italic tracking-normal">
+          How I got here — and where it&apos;s still going.
+        </span>
+      }
     >
-      <div className="mb-10 flex flex-wrap gap-x-8 gap-y-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">
-        <span>
-          <span className="text-fg tnum">{total}</span> milestones
-        </span>
-        {sinceLabel && <span className="tnum">{sinceLabel}</span>}
-        <span className="hidden items-center gap-4 lg:flex">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-info" aria-hidden="true" /> Education
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" /> Experience
-          </span>
-        </span>
-      </div>
-
       <Reveal stagger>
         <ol className="relative mx-auto max-w-4xl">
           {/* The partition: left rail on mobile, centre line from lg up. Spans the
@@ -56,6 +39,16 @@ export function Journey() {
             </RevealItem>
           ))}
         </ol>
+      </Reveal>
+
+      {/* Closing statement — highlighted box, centered, outside the timeline. */}
+      <Reveal>
+        <div className="relative mx-auto mt-16 max-w-2xl overflow-hidden rounded-2xl border border-hairline bg-surface/60 p-6 text-center shadow-[var(--shadow)] md:mt-20 md:p-8">
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">MY PATH ://</p>
+          <p className="mx-auto mt-4 max-w-[60ch] text-lead leading-relaxed text-secondary text-pretty">
+            {journeyIntro}
+          </p>
+        </div>
       </Reveal>
     </Section>
   );
