@@ -14,8 +14,9 @@ export interface Social {
 export interface Profile {
   name: string;
   shortName: string;
-  role: string;
-  positioning: string;
+  role: string; // the positioning line under the name, e.g. "Full Stack Engineer × Game Developer"
+  coordinates: string; // geographic stamp for the hero, e.g. "28.5355° N · 77.3910° E"
+  timezoneLabel: string; // human timezone label, e.g. "IST · UTC+5:30"
   seniority: string;
   location: string;
   timezone: string;

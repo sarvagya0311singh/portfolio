@@ -46,14 +46,22 @@ export function Hero() {
 
       <Container wide>
         <div>
-          <p
-            className="hero-item flex flex-wrap items-center gap-x-3 font-mono text-xs uppercase tracking-[0.18em] text-muted"
-            style={at(0)}
+          {/* Geographic coordinate stamp — a small technical "location readout". */}
+          <div
+            className="hero-item inline-flex flex-col gap-1 border-l-2 pl-3 font-mono uppercase"
+            style={{
+              ...at(0),
+              borderColor: 'color-mix(in srgb, var(--color-accent) 60%, transparent)',
+            }}
           >
-            <span className="text-accent">◆</span> {city}, IN
-            <span className="text-hairline-strong">/</span>
-            <span>{profile.timezone.split('/')[1]}</span>
-          </p>
+            <span className="flex items-center gap-2 text-xs tracking-[0.22em] text-secondary tnum">
+              <span className="text-accent">◆</span>
+              {profile.coordinates}
+            </span>
+            <span className="text-[0.6875rem] tracking-[0.18em] text-muted">
+              {city}, India <span className="text-hairline-strong">·</span> {profile.timezoneLabel}
+            </span>
+          </div>
 
           {/* Name = the intro and the LCP element; intentionally not animated. */}
           <h1
@@ -65,17 +73,13 @@ export function Hero() {
           </h1>
 
           <p
-            className="hero-item mt-5 font-mono text-lg uppercase tracking-[0.22em] text-accent sm:text-xl"
+            className="hero-item mt-5 font-mono text-base uppercase tracking-[0.16em] text-accent sm:text-xl sm:tracking-[0.2em]"
             style={at(1)}
           >
-            {profile.positioning}
-          </p>
-
-          <p className="hero-item mt-3 text-h3 font-normal text-secondary" style={at(2)}>
             {profile.role}
           </p>
 
-          <div className="hero-item mt-9 flex flex-wrap items-center gap-3" style={at(3)}>
+          <div className="hero-item mt-8 flex flex-wrap items-center gap-3" style={at(2)}>
             <Button variant="primary" size="lg" onClick={() => scrollTo('projects')}>
               See the work
             </Button>

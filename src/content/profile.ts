@@ -3,8 +3,9 @@ import type { Profile } from '@/types/content';
 export const profile: Profile = {
   name: 'Sarvagya Singh',
   shortName: 'SS',
-  role: 'Frontend-leaning Full Stack Engineer',
-  positioning: 'Games × Enterprise',
+  role: 'Full Stack Engineer × Game Developer',
+  coordinates: '28.5355° N · 77.3910° E',
+  timezoneLabel: 'IST · UTC+5:30',
   seniority: 'Senior Member of Technical Staff · Team Lead',
   location: 'Noida, India',
   timezone: 'Asia/Kolkata',
