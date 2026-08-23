@@ -5,7 +5,7 @@ import { ImagePlaceholder } from '@/components/primitives/ImagePlaceholder';
 export function AboutSection() {
   return (
     <Section id="about" index="01" label="About">
-      <div className="mx-auto grid max-w-[56rem] gap-8 lg:grid-cols-[minmax(0,34rem)_18rem] lg:gap-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,34rem)_18rem] lg:justify-between lg:gap-12">
         {/* Bio card */}
         <div className="relative overflow-hidden rounded-2xl border border-hairline bg-surface/60 p-5 shadow-[var(--shadow)] md:p-6">
           {/* accent corner tick */}

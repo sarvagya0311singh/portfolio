@@ -61,15 +61,15 @@ export function SectionNav() {
       aria-label="Sections"
       className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
     >
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col">
         {SECTIONS.map((s, i) => {
           const isActive = active === i;
           return (
             <li key={s.id} className="group relative flex items-center justify-end">
-              {/* label — always for the active item, on hover/focus otherwise */}
+              {/* label sits fully to the LEFT of the bar (right-full) so they never overlap */}
               <span
                 className={cn(
-                  'pointer-events-none absolute right-7 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-opacity duration-200',
+                  'pointer-events-none absolute right-full mr-3 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-opacity duration-200',
                   isActive
                     ? 'text-accent opacity-100'
                     : 'text-secondary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
@@ -82,7 +82,7 @@ export function SectionNav() {
                 onClick={() => go(s.id)}
                 aria-label={`Go to ${s.label}`}
                 aria-current={isActive ? 'true' : undefined}
-                className="grid min-h-[44px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
+                className="grid min-h-[32px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
               >
                 <span className="relative block h-1.5 w-10 overflow-hidden rounded-full bg-hairline-strong">
                   <span
