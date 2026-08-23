@@ -19,7 +19,7 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden py-20"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-20"
       aria-labelledby="hero-heading"
     >
       {/* Interactive constellation backdrop (skipped under reduced-motion). */}

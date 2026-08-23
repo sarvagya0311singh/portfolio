@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { profile } from '@/content/profile';
-import { ThemeToggle } from '@/components/widgets/ThemeToggle';
 import { ArrowUp } from '@/components/icons';
 import { formatShortDate } from '@/lib/format';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
@@ -86,7 +85,6 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col items-start gap-4 md:items-end">
-          <ThemeToggle />
           <button
             type="button"
             onClick={toTop}

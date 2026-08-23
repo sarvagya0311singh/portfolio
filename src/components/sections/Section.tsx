@@ -46,20 +46,23 @@ export function Section({
 
             <div className="flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              <span className="font-mono text-xs uppercase tracking-[0.28em] text-accent">
-                {label}
+              <span className="font-mono text-xs uppercase tracking-[0.28em] text-accent tnum">
+                {index}
               </span>
             </div>
 
+            {/* Section name = the big, glittery heading. */}
+            <h2 className="shimmer-text relative mt-4 text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[1.0] tracking-[-0.03em]">
+              {label}
+            </h2>
+
             {title && (
-              <h2 className="relative mt-5 max-w-[18ch] text-h1 font-semibold leading-[1.04] tracking-[-0.03em]">
+              <p className="relative mt-4 max-w-[62ch] text-lead text-secondary text-pretty">
                 {title}
-              </h2>
+              </p>
             )}
             {intro && (
-              <div className="relative mt-5 max-w-[62ch] text-lead text-secondary text-pretty">
-                {intro}
-              </div>
+              <div className="relative mt-3 max-w-[62ch] text-secondary text-pretty">{intro}</div>
             )}
           </div>
         </Reveal>

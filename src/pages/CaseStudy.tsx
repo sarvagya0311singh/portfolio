@@ -58,7 +58,7 @@ export default function CaseStudy() {
 
       {/* Reading progress: top bar on mobile, mirrors the sticky sub-nav on desktop. */}
       <div
-        className="fixed inset-x-0 top-16 z-30 h-0.5 bg-accent lg:hidden"
+        className="fixed inset-x-0 top-0 z-30 h-0.5 bg-accent lg:hidden"
         style={{ transform: `scaleX(${progress})`, transformOrigin: 'left' }}
         aria-hidden="true"
       />

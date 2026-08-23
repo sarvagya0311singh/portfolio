@@ -65,34 +65,12 @@
 }
 
 /*
-  Theme tokens. Authored as CSS custom properties, then mapped into Tailwind v4
-  semantic utilities in the @theme block below. Components use tokens only
-  (bg-canvas, text-secondary, border-hairline) — never raw hex.
-
-  The inline script in index.html resolves the theme to a concrete data-theme
-  ("light" | "dark") before first paint, so there is no flash. The
-  prefers-color-scheme fallback below only applies when JS is disabled.
+  Theme tokens — dark only. This portfolio ships a single deep-navy theme (no
+  toggle), so the palette lives directly on :root. Components use the semantic
+  Tailwind utilities mapped in the @theme block below (bg-canvas, text-secondary,
+  border-hairline) — never raw hex.
 */
 :root {
-  --canvas: #fafaf9;
-  --surface: #ffffff;
-  --elevated: #f4f4f2;
-  --hairline: rgba(0, 0, 0, 0.09);
-  --hairline-strong: rgba(0, 0, 0, 0.16);
-  --fg: #111112;
-  --secondary: #52525b;
-  --muted: #6c6c74;
-  --accent: #0b7a4b;
-  --accent-fg: #ffffff;
-  --success: #0b7a4b;
-  --warn: #b45309;
-  --error: #dc2626;
-  --info: #0369a1;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
   --canvas: #0a0f2c;
   --surface: #10173a;
   --elevated: #1b2352;
@@ -109,27 +87,6 @@
   --info: #7dd3fc;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
-}
-
-/* No-JS OS-preference fallback: only when the inline script never ran. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --canvas: #0a0f2c;
-    --surface: #10173a;
-    --elevated: #1b2352;
-    --hairline: rgba(255, 255, 255, 0.08);
-    --hairline-strong: rgba(255, 255, 255, 0.16);
-    --fg: #f4f6ff;
-    --secondary: #aeb4da;
-    --muted: #8189b8;
-    --accent: #4ade9b;
-    --accent-fg: #04120b;
-    --success: #4ade9b;
-    --warn: #e8b44a;
-    --error: #f87171;
-    --info: #7dd3fc;
-    color-scheme: dark;
-  }
 }
 
 @theme {
@@ -201,15 +158,6 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
-  }
-
-  /* Theme transition, suppressed on first load via .theme-ready gate. */
-  html.theme-ready body,
-  html.theme-ready body * {
-    transition:
-      background-color 250ms var(--ease-standard),
-      border-color 250ms var(--ease-standard),
-      color 250ms var(--ease-standard);
   }
 
   h1,
@@ -316,6 +264,41 @@
   }
   .page-enter {
     animation: pageEnter 0.3s var(--ease-enter) both;
+  }
+
+  /*
+    Glittery heading: white text with a jade highlight band sweeping across on a
+    slow loop. Falls back to solid text under reduced-motion. Uses background-clip
+    so the shimmer rides the glyphs themselves.
+  */
+  @keyframes shimmerSweep {
+    to {
+      background-position: -200% center;
+    }
+  }
+  .shimmer-text {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-fg) 42%,
+      color-mix(in srgb, var(--color-accent) 85%, white) 50%,
+      var(--color-fg) 58%
+    );
+    background-size: 220% auto;
+    background-position: 100% center;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerSweep 5.5s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-text {
+    animation: none;
+    background: none;
+    color: var(--color-fg);
+    -webkit-text-fill-color: var(--color-fg);
   }
 }
 

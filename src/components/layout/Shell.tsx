@@ -1,16 +1,16 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'motion/react';
-import { Nav } from './Nav';
 import { Footer } from './Footer';
 import { SkipLink } from './SkipLink';
 import { SectionNav } from './SectionNav';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 /**
- * App shell / layout route. Provides the LazyMotion feature bundle once, the skip
- * link, header and footer, and — on client-side navigation — a scroll reset, focus
- * move to the new page heading, and a short CSS cross-fade.
+ * App shell / layout route. There is no top navbar — navigation is the right-side
+ * section rail (home) and in-page scrolling. Provides the LazyMotion feature
+ * bundle once, the skip link, the footer, and — on client-side navigation — a
+ * scroll reset, focus move to the new page heading, and a short CSS cross-fade.
  *
  * The page transition is a pure CSS keyframe keyed to the pathname, NOT
  * AnimatePresence. A mode="wait" AnimatePresence unmounts the old <main> before
@@ -44,14 +44,13 @@ export function Shell() {
   return (
     <LazyMotion features={domAnimation} strict>
       <SkipLink />
-      <Nav />
       {location.pathname === '/' && <SectionNav />}
       <main
         id="main"
         ref={mainRef}
         key={location.pathname}
         tabIndex={-1}
-        className="page-enter pt-16 outline-none"
+        className="page-enter outline-none"
       >
         <Suspense fallback={null}>{outlet}</Suspense>
       </main>

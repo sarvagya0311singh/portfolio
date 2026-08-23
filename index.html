@@ -21,33 +21,7 @@
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-    <!--
-      No-flash theme resolution. Runs before first paint, resolves the stored
-      choice (light | dark | system) to a concrete data-theme, then enables the
-      colour transition only after the first frames so initial load never animates.
-    -->
-    <script>
-      (function () {
-        try {
-          var KEY = 'sarvagya:theme';
-          // Dark is the design's home; default to it until the visitor chooses otherwise.
-          var choice = localStorage.getItem(KEY) || 'dark';
-          var mql = window.matchMedia('(prefers-color-scheme: dark)');
-          var resolved = choice === 'system' ? (mql.matches ? 'dark' : 'light') : choice;
-          document.documentElement.setAttribute('data-theme', resolved);
-          document.documentElement.setAttribute('data-theme-choice', choice);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            document.documentElement.classList.add('theme-ready');
-          });
-        });
-      })();
-    </script>
+    <meta name="theme-color" content="#0a0f2c" />
   </head>
   <body>
     <div id="root"></div>

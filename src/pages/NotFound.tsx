@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <>
       <Seo meta={seo.notFound} noindex />
-      <Container className="flex min-h-[calc(100svh-4rem)] flex-col justify-center py-24">
+      <Container className="flex min-h-[100svh] flex-col justify-center py-24">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted">Error 404</p>
         <h1
           tabIndex={-1}
