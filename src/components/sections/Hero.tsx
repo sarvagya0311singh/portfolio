@@ -24,38 +24,32 @@ export function Hero() {
       aria-labelledby="hero-heading"
     >
       <Container wide>
-        <div className="max-w-[20ch] md:max-w-none">
-          <p
-            className="hero-item font-mono text-xs uppercase tracking-[0.16em] text-secondary"
-            style={at(0)}
-          >
-            {profile.role} · {profile.location}
-          </p>
-
+        <div>
           {/*
-            The headline is the LCP element and is prerendered — it is intentionally
-            NOT animated, so it paints at FCP. The surrounding items carry the entrance.
+            The name is the intro and the LCP element — prerendered and intentionally
+            NOT animated, so it paints at FCP. The designation and the rest carry the
+            entrance.
           */}
           <h1
             id="hero-heading"
             tabIndex={-1}
-            className="mt-6 max-w-[16ch] text-display font-semibold leading-[1.02] tracking-[-0.03em] text-balance outline-none"
+            className="text-display font-semibold leading-[1.0] tracking-[-0.03em] text-balance outline-none"
           >
-            {profile.headline}
+            {profile.name}
           </h1>
 
           <p
-            className="hero-item mt-7 max-w-[52ch] text-lead text-secondary text-pretty"
-            style={at(1)}
+            className="hero-item mt-4 text-h3 font-normal text-secondary"
+            style={at(0)}
           >
-            {profile.subheadline}
+            {profile.role}
           </p>
 
-          <div className="hero-item mt-8" style={at(2)}>
+          <div className="hero-item mt-8" style={at(1)}>
             <StatusPill />
           </div>
 
-          <div className="hero-item mt-9 flex flex-wrap items-center gap-3" style={at(3)}>
+          <div className="hero-item mt-9 flex flex-wrap items-center gap-3" style={at(2)}>
             <Button variant="primary" size="lg" onClick={scrollToWork}>
               See the work
             </Button>
