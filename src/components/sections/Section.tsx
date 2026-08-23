@@ -49,7 +49,9 @@ export function Section({
 
             {/* Section name = the big, glittery heading. The section number shows only
                 once, as the large ghost numeral above-right. */}
-            <h2 className="shimmer-text relative text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[1.0] tracking-[-0.03em]">
+            {/* pb + looser line-height so descenders (j, y, g) aren't clipped by
+                the background-clip:text box. */}
+            <h2 className="shimmer-text relative pb-[0.18em] text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[1.08] tracking-[-0.03em]">
               {label}
             </h2>
 
