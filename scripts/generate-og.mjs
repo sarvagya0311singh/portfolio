@@ -14,7 +14,7 @@ const ROLE = 'Frontend-leaning Full Stack Engineer';
 
 // Kept in sync with src/content/projects.ts (build tooling; not imported to avoid a TS loader).
 const PROJECTS = [
-  { slug: 'wanderplot', title: 'WanderPlot', metric: '10s → 50ms repeat load' },
+  { slug: 'wanderplot', title: 'WanderPlot', metric: 'Grounded, no hallucinations' },
 ];
 
 const PAGES = [

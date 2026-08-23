@@ -5,7 +5,8 @@ export const projects: Project[] = [
     slug: 'wanderplot',
     title: 'WanderPlot',
     category: 'AI Product',
-    tagline: 'An AI trip planner for India that stays cheap and fast under an LLM.',
+    tagline:
+      'An AI travel planner for India that turns your vibe, budget and month into a real, day-by-day itinerary — grounded in places that actually exist.',
     year: '2026',
     kind: 'product',
     status: 'live',
@@ -20,7 +21,11 @@ export const projects: Project[] = [
       'Vercel',
     ],
     metrics: [
-      { value: '10s → 50ms', label: 'repeat itinerary load', note: 'MongoDB TTL cache' },
+      {
+        value: '0',
+        label: 'hallucinated places',
+        note: 'grounded in a curated, GeoNames-backed database',
+      },
       { value: '1', label: 'Gemini call per plan', note: 'Redis single-flight coalescing' },
     ],
     links: [{ label: 'Live site', href: 'https://wanderplot-opal.vercel.app/', kind: 'live' }],
@@ -54,9 +59,10 @@ export const projects: Project[] = [
       },
       challenges: [
         {
-          challenge: 'Repeat itineraries were regenerating from scratch — slow and expensive.',
+          challenge:
+            "Anyone can prompt an LLM for a trip. The hard part is keeping it fast and cheap under real traffic — and stopping it from confidently sending someone to a hotel that doesn't exist.",
           resolution:
-            'A MongoDB TTL cache on the normalized request dropped repeat load from about ten seconds to under fifty milliseconds.',
+            "Split the work so the model only does what it's good at: a deterministic engine picks where to go, a cache serves repeat plans instantly, and Gemini just writes about real, pre-vetted places.",
         },
         {
           challenge: 'Traffic spikes fired duplicate Gemini calls for the same plan.',
@@ -70,7 +76,7 @@ export const projects: Project[] = [
         },
       ],
       outcome:
-        'Repeat itinerary load went from roughly ten seconds to under fifty milliseconds, and Gemini costs dropped materially because most traffic never reaches the model. Every suggestion is a real place, and finished plans are shareable by link.',
+        'Repeat plans come back instantly, Gemini costs stay low because most traffic never reaches the model, and every suggestion is a real place you can actually go — shareable by link.',
       learnings: [
         "The cheapest LLM call is the one you don't make — caching and coalescing did more for cost and latency than any prompt tuning.",
         "Give the model the narrow job it is good at (writing) and keep the judgement — ranking and facts — in deterministic code.",
