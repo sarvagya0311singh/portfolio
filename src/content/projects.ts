@@ -25,6 +25,10 @@ export const projects: Project[] = [
     ],
     links: [{ label: 'Live site', href: 'https://wanderplot-opal.vercel.app/', kind: 'live' }],
     featured: true,
+    cover: {
+      src: '/projects/wanderplot.jpg',
+      alt: 'The WanderPlot landing page — "Plot your escape. Effortlessly." over a starry mountain scene.',
+    },
     caseStudy: {
       context:
         'A personal product: an AI trip planner focused on India. The pitch is simple — give it your vibe, budget and travel month and get a detailed, grounded itinerary in seconds. The hard part was doing that without an LLM bill that scales with traffic, or a model that confidently invents restaurants.',
