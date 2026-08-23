@@ -34,21 +34,33 @@ export function Section({
     <section id={id} className={cn('py-24 md:py-40 scroll-mt-24', className)}>
       <Container wide={wide}>
         <Reveal>
-          <div className="mb-8 md:mb-12">
-            <div className="flex items-center gap-4 border-t border-hairline pt-4">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted tnum">
-                {index}
-              </span>
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-secondary">
+          <div className="relative mb-10 border-t border-hairline pt-5 md:mb-16">
+            {/* Big translucent section numeral, a designed heading flourish. */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-4 select-none font-mono text-[clamp(3.5rem,8vw,7rem)] font-bold leading-none tracking-tighter tnum"
+              style={{ color: 'color-mix(in srgb, var(--color-fg) 6%, transparent)' }}
+            >
+              {index}
+            </span>
+
+            <div className="flex items-center gap-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span className="font-mono text-xs uppercase tracking-[0.28em] text-accent">
                 {label}
               </span>
             </div>
+
             {title && (
-              <h2 className="mt-6 max-w-[20ch] text-h2 font-semibold leading-[1.1] tracking-[-0.02em]">
+              <h2 className="relative mt-5 max-w-[18ch] text-h1 font-semibold leading-[1.04] tracking-[-0.03em]">
                 {title}
               </h2>
             )}
-            {intro && <div className="mt-5 max-w-[60ch] text-lead text-secondary">{intro}</div>}
+            {intro && (
+              <div className="relative mt-5 max-w-[62ch] text-lead text-secondary text-pretty">
+                {intro}
+              </div>
+            )}
           </div>
         </Reveal>
         {children}

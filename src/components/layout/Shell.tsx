@@ -4,6 +4,7 @@ import { LazyMotion, domAnimation } from 'motion/react';
 import { Nav } from './Nav';
 import { Footer } from './Footer';
 import { SkipLink } from './SkipLink';
+import { SectionNav } from './SectionNav';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 /**
@@ -44,6 +45,7 @@ export function Shell() {
     <LazyMotion features={domAnimation} strict>
       <SkipLink />
       <Nav />
+      {location.pathname === '/' && <SectionNav />}
       <main
         id="main"
         ref={mainRef}

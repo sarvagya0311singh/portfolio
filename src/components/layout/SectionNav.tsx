@@ -1,0 +1,103 @@
+import { useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { cn } from '@/lib/cn';
+
+const SECTIONS = [
+  { id: 'about', label: 'About' },
+  { id: 'journey', label: 'Journey' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'connect', label: 'Connect' },
+];
+
+/**
+ * A thin right-side rail with one segment per section. As you scroll through a
+ * section its segment fills top→bottom; passed sections read full, upcoming ones
+ * empty, and the label of the current section is shown. rAF-throttled; fills are
+ * driven directly on refs so scrolling doesn't re-render React each frame.
+ */
+export function SectionNav() {
+  const [active, setActive] = useState(0);
+  const fillRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const reduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const ref = window.scrollY + window.innerHeight * 0.35;
+      let current = 0;
+      for (let i = 0; i < SECTIONS.length; i += 1) {
+        const el = document.getElementById(SECTIONS[i]!.id);
+        const fill = fillRefs.current[i];
+        if (!el) continue;
+        const top = el.offsetTop;
+        const h = el.offsetHeight || 1;
+        const p = Math.max(0, Math.min(1, (ref - top) / h));
+        if (fill) fill.style.transform = `scaleY(${p})`;
+        if (top <= ref) current = i;
+      }
+      setActive((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const go = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  return (
+    <nav
+      aria-label="Sections"
+      className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
+    >
+      <ul className="flex flex-col gap-3">
+        {SECTIONS.map((s, i) => {
+          const isActive = active === i;
+          return (
+            <li key={s.id} className="group relative flex items-center justify-end">
+              {/* label — always for the active item, on hover/focus otherwise */}
+              <span
+                className={cn(
+                  'pointer-events-none absolute right-7 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-opacity duration-200',
+                  isActive
+                    ? 'text-accent opacity-100'
+                    : 'text-secondary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                )}
+              >
+                {s.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => go(s.id)}
+                aria-label={`Go to ${s.label}`}
+                aria-current={isActive ? 'true' : undefined}
+                className="grid place-items-center py-1"
+              >
+                <span className="relative block h-9 w-[3px] overflow-hidden rounded-full bg-hairline-strong">
+                  <span
+                    ref={(el) => {
+                      fillRefs.current[i] = el;
+                    }}
+                    className="absolute inset-0 origin-top rounded-full bg-accent"
+                    style={{ transform: 'scaleY(0)' }}
+                  />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
