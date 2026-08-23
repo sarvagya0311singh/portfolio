@@ -30,6 +30,11 @@ const CHIPS: Chip[] = skills.flatMap((g) =>
 
 type Filter = 'ALL' | Macro;
 const FILTERS: Filter[] = ['ALL', 'DEV', 'BACKEND', 'CLOUD', 'TOOLS'];
+
+// Fixed physics height. Used for BOTH the container and the floor so the chips
+// always rest on the true base of the box (measuring the container at init would
+// read its pre-physics height and leave the floor floating above the bottom).
+const PHYSICS_H = 440;
 const countFor = (f: Filter) => (f === 'ALL' ? CHIPS.length : CHIPS.filter((c) => c.macro === f).length);
 
 /**
@@ -69,7 +74,7 @@ export function SkillsSandbox() {
 
         const rect = container.getBoundingClientRect();
         const W = rect.width;
-        const H = rect.height;
+        const H = PHYSICS_H; // the box's real height once physics is on
         const chips = chipRefs.current.filter(Boolean) as HTMLButtonElement[];
         if (W === 0 || chips.length === 0) return;
 
@@ -194,7 +199,7 @@ export function SkillsSandbox() {
         ref={containerRef}
         className={cn(
           'relative overflow-hidden rounded-2xl border border-hairline bg-elevated/30',
-          physicsOn ? 'h-[420px] touch-none' : 'min-h-[220px] p-5'
+          physicsOn ? 'h-[440px] touch-none' : 'min-h-[220px] p-5'
         )}
       >
         <ul className={cn('contents', !physicsOn && 'flex flex-wrap gap-2')}>
