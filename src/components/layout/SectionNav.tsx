@@ -26,6 +26,10 @@ export function SectionNav() {
     const update = () => {
       raf = 0;
       const ref = window.scrollY + window.innerHeight * 0.35;
+      // At the very bottom of the page the reference line can't reach the end of
+      // the last (short) section, so force everything complete when bottomed out.
+      const doc = document.documentElement;
+      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
       let current = 0;
       for (let i = 0; i < SECTIONS.length; i += 1) {
         const el = document.getElementById(SECTIONS[i]!.id);
@@ -33,10 +37,11 @@ export function SectionNav() {
         if (!el) continue;
         const top = el.offsetTop;
         const h = el.offsetHeight || 1;
-        const p = Math.max(0, Math.min(1, (ref - top) / h));
+        const p = atBottom ? 1 : Math.max(0, Math.min(1, (ref - top) / h));
         if (fill) fill.style.transform = `scaleX(${p})`;
         if (top <= ref) current = i;
       }
+      if (atBottom) current = SECTIONS.length - 1;
       setActive((prev) => (prev === current ? prev : current));
     };
     const onScroll = () => {

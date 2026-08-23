@@ -183,9 +183,9 @@
     border-radius: 2px;
   }
 
-  /* Header-offset for hash-link targets so the fixed header never covers them. */
+  /* Small offset so a jumped-to anchor isn't flush against the very top. */
   [id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 1.5rem;
   }
 
   ::-webkit-scrollbar {

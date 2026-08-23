@@ -31,7 +31,7 @@ export function Section({
   className,
 }: SectionProps) {
   return (
-    <section id={id} className={cn('py-24 md:py-40 scroll-mt-24', className)}>
+    <section id={id} className={cn('mt-24 pb-8 pt-0 md:mt-40', className)}>
       <Container wide={wide}>
         <Reveal>
           <div className="relative mb-10 border-t border-hairline pt-5 md:mb-16">
