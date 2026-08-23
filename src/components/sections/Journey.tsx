@@ -44,8 +44,7 @@ export function Journey() {
       {/* Closing statement — highlighted box, centered, outside the timeline. */}
       <Reveal>
         <div className="relative mx-auto mt-16 max-w-2xl overflow-hidden rounded-2xl border border-hairline bg-surface/60 p-6 text-center shadow-[var(--shadow)] md:mt-20 md:p-8">
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">MY PATH ://</p>
-          <p className="mx-auto mt-4 max-w-[60ch] text-lead leading-relaxed text-secondary text-pretty">
+          <p className="mx-auto max-w-[60ch] text-lead leading-relaxed text-secondary text-pretty">
             {journeyIntro}
           </p>
         </div>
