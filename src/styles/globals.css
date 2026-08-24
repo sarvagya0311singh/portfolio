@@ -114,6 +114,8 @@
 
   --spacing-gutter: clamp(1.5rem, 5vw, 4rem);
   --breakpoint-xs: 22.5rem;
+  /* Extra-wide screens: lets the Projects details column reach its full width. */
+  --breakpoint-wide: 118.75rem;
 
   --text-display: clamp(2.75rem, 1.5rem + 6.2vw, 6.5rem);
   --text-display--line-height: 1.02;

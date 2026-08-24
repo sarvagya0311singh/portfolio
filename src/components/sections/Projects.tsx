@@ -21,7 +21,10 @@ export function Projects() {
           Selected builds, and the thinking behind them.
         </span>
       }
-      wide
+      // On very wide screens the content column grows by exactly the extra gap so
+      // the image and text keep their size — they just sit farther apart. Above
+      // 1900px it widens further so the details column can reach its full 666px.
+      contentClassName="max-w-[87.5rem] 2xl:max-w-[103.5rem] wide:max-w-[122rem]"
     >
       <div className="space-y-24 md:space-y-32">
         {featured.map((project, i) => (
@@ -67,9 +70,9 @@ function ProjectCard({ project, n, total }: { project: Project; n: number; total
   const liveLink = project.links.find((l) => l.kind === 'live');
 
   return (
-    <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-      {/* Visual — larger, on the left. */}
-      <div className="min-w-0">
+    <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-24 xl:gap-32 2xl:gap-96 wide:grid-cols-[minmax(0,1fr)_666px]">
+      {/* Visual — larger, on the left. Nudged slightly right on wide screens. */}
+      <div className="min-w-0 wide:translate-x-[20px]">
         {project.cover ? (
           <Media
             src={project.cover.src}
@@ -82,8 +85,8 @@ function ProjectCard({ project, n, total }: { project: Project; n: number; total
         )}
       </div>
 
-      {/* Details — on the right. */}
-      <div className="min-w-0">
+      {/* Details — on the right. Nudged slightly left on wide screens. */}
+      <div className="min-w-0 wide:-translate-x-[80px]">
         <div className="flex items-center gap-5">
           <ProjectBadge n={n} total={total} />
           <span className="inline-flex items-center rounded-full border border-hairline px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-accent">

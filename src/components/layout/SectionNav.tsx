@@ -17,7 +17,9 @@ const SECTIONS = [
  * driven directly on refs so scrolling doesn't re-render React each frame.
  */
 export function SectionNav() {
-  const [active, setActive] = useState(0);
+  // -1 means "above the first section" (the hero) — no segment is active and no
+  // label is shown until you actually scroll into a section.
+  const [active, setActive] = useState(-1);
   const fillRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const reduced = usePrefersReducedMotion();
 
@@ -30,7 +32,7 @@ export function SectionNav() {
       // the last (short) section, so force everything complete when bottomed out.
       const doc = document.documentElement;
       const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
-      let current = 0;
+      let current = -1;
       for (let i = 0; i < SECTIONS.length; i += 1) {
         const el = document.getElementById(SECTIONS[i]!.id);
         const fill = fillRefs.current[i];
@@ -87,9 +89,16 @@ export function SectionNav() {
                 onClick={() => go(s.id)}
                 aria-label={`Go to ${s.label}`}
                 aria-current={isActive ? 'true' : undefined}
-                className="grid min-h-[14px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
+                className="grid min-h-[16px] min-w-[44px] place-items-center rounded-md transition-colors hover:bg-elevated/60"
               >
-                <span className="relative block h-1.5 w-10 overflow-hidden rounded-full bg-hairline-strong">
+                {/* Inactive segments are thin hairlines; the active one grows thick
+                    (and slightly wider) as its fill sweeps left→right. */}
+                <span
+                  className={cn(
+                    'relative block overflow-hidden rounded-full bg-hairline-strong transition-all duration-300 ease-out group-hover:h-1.5',
+                    isActive ? 'h-[7px] w-11' : 'h-[3px] w-9'
+                  )}
+                >
                   <span
                     ref={(el) => {
                       fillRefs.current[i] = el;

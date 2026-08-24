@@ -11,6 +11,8 @@ interface SectionProps {
   intro?: ReactNode;
   children: ReactNode;
   wide?: boolean;
+  /** Extra classes for the content column (e.g. a responsive max-width), overriding `wide`. */
+  contentClassName?: string;
   className?: string;
   as?: 'section';
 }
@@ -28,6 +30,7 @@ export function Section({
   intro,
   children,
   wide = false,
+  contentClassName,
   className,
 }: SectionProps) {
   return (
@@ -35,7 +38,9 @@ export function Section({
       id={id}
       className={cn('mt-8 flex min-h-[100svh] flex-col justify-start pb-8 pt-0', className)}
     >
-      <Container wide={wide}>
+      {/* The heading always sits in the standard column so every section's title
+          starts on the same left edge — even when the content below runs `wide`. */}
+      <Container>
         <Reveal>
           <div className="relative mb-10 border-t border-hairline pt-5 md:mb-16">
             {/* Big translucent section numeral, a designed heading flourish. */}
@@ -65,8 +70,17 @@ export function Section({
             )}
           </div>
         </Reveal>
-        {children}
       </Container>
+      {/* Content column: `wide` widens only the body, not the heading above.
+          `contentMaxWidth` overrides it for sections that need extra room (e.g.
+          Projects, so the image/text keep their size while sitting farther apart). */}
+      {contentClassName ? (
+        <div className={cn('mx-auto w-full px-[var(--spacing-gutter)]', contentClassName)}>
+          {children}
+        </div>
+      ) : (
+        <Container wide={wide}>{children}</Container>
+      )}
     </section>
   );
 }
