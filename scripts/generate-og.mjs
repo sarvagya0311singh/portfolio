@@ -14,7 +14,7 @@ const ROLE = 'Frontend-leaning Full Stack Engineer';
 
 // Kept in sync with src/content/projects.ts (build tooling; not imported to avoid a TS loader).
 const PROJECTS = [
-  { slug: 'royal-fortune-slots', title: 'Royal Fortune Slots', metric: 'Zero-tap reconnects' },
+  { slug: 'royal-fortune-slots', title: 'Royal Fortune Slots', metric: 'Slot platform · PixiJS · Node · AWS Lambda' },
   { slug: 'wanderplot', title: 'WanderPlot', metric: 'Grounded, no hallucinations' },
 ];
 

@@ -52,9 +52,13 @@ export function Shell() {
         ref={mainRef}
         key={location.pathname}
         tabIndex={-1}
-        className="site-main page-enter outline-none"
+        className="site-main outline-none"
       >
-        <Suspense fallback={null}>{outlet}</Suspense>
+        {/* The fade runs on this inner wrapper, never on <main>: main is the opaque
+            sheet covering the pinned footer, so it must stay fully opaque. */}
+        <div className="page-enter">
+          <Suspense fallback={null}>{outlet}</Suspense>
+        </div>
       </main>
       <Footer />
       <Console />
