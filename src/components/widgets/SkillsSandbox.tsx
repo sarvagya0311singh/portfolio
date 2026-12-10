@@ -62,6 +62,7 @@ export function SkillsSandbox() {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const pocketRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const matches = useMemo(() => CHIPS.map((c) => filter === 'ALL' || c.macro === filter), [filter]);
 
@@ -138,6 +139,7 @@ export function SkillsSandbox() {
           const cx = e.clientX - r.left;
           const cy = e.clientY - r.top;
           for (const { body } of bodies) {
+            live.set(body.id, 0); // the shockwave puts every chip in play
             const dx = body.position.x - cx;
             const dy = body.position.y - cy;
             const dist = Math.max(30, Math.hypot(dx, dy));
@@ -149,67 +151,146 @@ export function SkillsSandbox() {
 
         const runner = Runner.create();
 
-        // Pockets: the six real pockets drawn on the rail. A chip that reaches one
-        // while moving with some pace is potted. It sinks into the pocket, the
-        // score ticks, and it drops back in from the top, so no skill is ever lost.
+        // Pockets: the six real pockets drawn on the rail, in the same order as
+        // POCKETS (so pocketRefs line up). A chip is potted the moment any part
+        // of it reaches a pocket's mouth while moving. Chips are wide pills, so
+        // this tests the nearest point of the rotated chip, not its centre.
+        // Testing the centre meant the corner pockets could never be reached.
         const pockets = [
           { x: 0, y: 0 },
-          { x: W / 2, y: 0 },
           { x: W, y: 0 },
           { x: 0, y: H },
-          { x: W / 2, y: H },
           { x: W, y: H },
+          { x: W / 2, y: 0 },
+          { x: W / 2, y: H },
         ];
-        const POT_R = 34;
-        const POT_MS = 260;
+        const MOUTH = 15; // px from the pocket centre that counts as "in"
+        const SINK_MS = 340;
+        const FADE_IN_MS = 320;
         const potting = new Map<
           number,
-          { t0: number; fx: number; fy: number; px: number; py: number }
+          { t0: number; fx: number; fy: number; px: number; py: number; a: number }
         >();
+        const arriving = new Map<number, number>(); // body id → respawn time
+        // Only chips the visitor put in motion (dragged, thrown, or hit by the
+        // shockwave) can be potted. The table is seen side-on with gravity, so
+        // chips resting on the floor sit right on the bottom pockets; without
+        // this, the settling pile would "pot" itself over and over.
+        const live = new Map<number, number>(); // body id → time it last came to rest (0 = moving)
+        Events.on(mc, 'startdrag', (e) => {
+          const dragged = (e as unknown as { body?: { id: number } }).body;
+          if (dragged) live.set(dragged.id, 0);
+        });
+        const REST_MS = 500;
+
+        const touchesPocket = (body: (typeof bodies)[number]['body'], w: number, h: number) => {
+          const c = Math.cos(-body.angle);
+          const sn = Math.sin(-body.angle);
+          for (let i = 0; i < pockets.length; i += 1) {
+            const pk = pockets[i]!;
+            const dx = pk.x - body.position.x;
+            const dy = pk.y - body.position.y;
+            const lx = dx * c - dy * sn;
+            const ly = dx * sn + dy * c;
+            const nx = Math.max(-w / 2, Math.min(w / 2, lx));
+            const ny = Math.max(-h / 2, Math.min(h / 2, ly));
+            if (Math.hypot(lx - nx, ly - ny) < MOUTH) return i;
+          }
+          return -1;
+        };
+
+        /** Pocket flash + a "+1" that floats up out of it. */
+        const celebrate = (i: number) => {
+          const pocketEl = pocketRefs.current[i];
+          if (pocketEl) {
+            pocketEl.classList.remove('is-gulp');
+            void pocketEl.offsetWidth; // restart the animation
+            pocketEl.classList.add('is-gulp');
+          }
+          const table = container.parentElement;
+          const pk = pockets[i]!;
+          if (table) {
+            const plus = document.createElement('span');
+            plus.className = 'pot-float';
+            plus.textContent = '+1';
+            plus.setAttribute('aria-hidden', 'true');
+            plus.style.left = `${container.offsetLeft + pk.x}px`;
+            plus.style.top = `${container.offsetTop + pk.y}px`;
+            plus.dataset.edge = pk.y === 0 ? 'top' : 'bottom';
+            table.appendChild(plus);
+            plus.addEventListener('animationend', () => plus.remove(), { once: true });
+          }
+        };
 
         const paint = () => {
           const now = performance.now();
           for (const { body, el, w, h } of bodies) {
             const pot = potting.get(body.id);
             if (pot) {
-              const p = Math.min(1, (now - pot.t0) / POT_MS);
-              const e = 1 - Math.pow(1 - p, 3);
-              const x = pot.fx + (pot.px - pot.fx) * e;
-              const y = pot.fy + (pot.py - pot.fy) * e;
-              el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) scale(${1 - 0.75 * e})`;
+              // Sinking: accelerate into the hole (ease-in), spin a little,
+              // shrink and darken as it drops below the cloth.
+              const p = Math.min(1, (now - pot.t0) / SINK_MS);
+              const e = p * p;
+              const x = pot.fx + (pot.px - pot.fx) * Math.min(1, p * 1.6);
+              const y = pot.fy + (pot.py - pot.fy) * Math.min(1, p * 1.6);
+              el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${pot.a + e * 1.4}rad) scale(${1 - 0.8 * e})`;
               el.style.opacity = String(1 - e);
+              el.style.filter = `brightness(${1 - 0.6 * e})`;
               if (p >= 1) {
                 potting.delete(body.id);
-                Body.setPosition(body, { x: w / 2 + Math.random() * Math.max(1, W - w), y: -60 });
-                Body.setVelocity(body, { x: 0, y: 0 });
+                Body.setPosition(body, { x: w / 2 + Math.random() * Math.max(1, W - w), y: -70 });
+                Body.setVelocity(body, { x: 0, y: 2 });
                 Body.setAngularVelocity(body, 0);
                 Body.setAngle(body, 0);
                 Composite.add(world, body);
-                el.style.opacity = '';
+                el.style.filter = '';
+                el.style.opacity = '0';
+                arriving.set(body.id, now);
               }
               continue;
             }
-            if (body.speed > 3) {
-              for (const pk of pockets) {
-                if (Math.hypot(body.position.x - pk.x, body.position.y - pk.y) < POT_R) {
-                  potting.set(body.id, {
-                    t0: now,
-                    fx: body.position.x,
-                    fy: body.position.y,
-                    px: pk.x,
-                    py: pk.y,
-                  });
-                  // Let go of it if it's being dragged, so the constraint never holds a removed body.
-                  if (mc.body === body) {
-                    mc.body = null as unknown as typeof mc.body;
-                    mc.constraint.bodyB = null as unknown as typeof mc.constraint.bodyB;
-                  }
-                  Composite.remove(world, body);
-                  setPots((n) => n + 1);
-                  break;
-                }
+
+            // Live chips stay potable until they've been at rest for REST_MS.
+            const restedAt = live.get(body.id);
+            if (restedAt !== undefined) {
+              if (body.speed < 0.15) {
+                if (restedAt === 0) live.set(body.id, now);
+                else if (now - restedAt > REST_MS) live.delete(body.id);
+              } else if (restedAt !== 0) {
+                live.set(body.id, 0);
               }
-              if (potting.has(body.id)) continue;
+            }
+
+            if (live.has(body.id) && body.speed > 0.6) {
+              const hit = touchesPocket(body, w, h);
+              if (hit >= 0) {
+                const pk = pockets[hit]!;
+                potting.set(body.id, {
+                  t0: now,
+                  fx: body.position.x,
+                  fy: body.position.y,
+                  px: pk.x,
+                  py: pk.y,
+                  a: body.angle,
+                });
+                // Let go of it if it's being dragged, so the constraint never holds a removed body.
+                if (mc.body === body) {
+                  mc.body = null as unknown as typeof mc.body;
+                  mc.constraint.bodyB = null as unknown as typeof mc.constraint.bodyB;
+                }
+                Composite.remove(world, body);
+                live.delete(body.id);
+                setPots((n) => n + 1);
+                celebrate(hit);
+                continue;
+              }
+            }
+
+            const t0 = arriving.get(body.id);
+            if (t0 !== undefined) {
+              const p = Math.min(1, (now - t0) / FADE_IN_MS);
+              el.style.opacity = p >= 1 ? '' : String(p);
+              if (p >= 1) arriving.delete(body.id);
             }
             el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
           }
@@ -310,8 +391,15 @@ export function SkillsSandbox() {
 
       {/* The table: mahogany rail, six pockets, lit baize. Physics runs inside the cloth. */}
       <div className="skills-table relative rounded-[26px] p-3.5 md:p-4">
-        {POCKETS.map((pos) => (
-          <span key={pos} aria-hidden="true" className={cn('skills-pocket', pos)} />
+        {POCKETS.map((pos, i) => (
+          <span
+            key={pos}
+            ref={(el) => {
+              pocketRefs.current[i] = el;
+            }}
+            aria-hidden="true"
+            className={cn('skills-pocket', pos)}
+          />
         ))}
         <div
           ref={containerRef}

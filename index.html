@@ -22,6 +22,27 @@
       crossorigin="anonymous"
     />
     <meta name="theme-color" content="#0b1310" />
+    <!-- Hide the system arrow from first paint on mouse/trackpad devices, so it never
+         shows alongside the custom cursor. If the custom cursor hasn't mounted within
+         4s (JS failed or blocked), give the arrow back. -->
+    <script>
+      (function () {
+        try {
+          var m = window.matchMedia;
+          if (
+            m &&
+            m('(hover: hover) and (pointer: fine)').matches &&
+            !m('(prefers-reduced-motion: reduce)').matches
+          ) {
+            var d = document.documentElement;
+            d.classList.add('has-cue-cursor');
+            setTimeout(function () {
+              if (!document.querySelector('.cue-cursor')) d.classList.remove('has-cue-cursor');
+            }, 4000);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

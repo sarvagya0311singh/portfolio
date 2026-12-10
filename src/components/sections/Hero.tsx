@@ -4,6 +4,7 @@ import { Container } from '@/components/primitives/Container';
 import { Button } from '@/components/primitives/Button';
 import { Magnetic } from '@/components/primitives/Magnetic';
 import { HeroCanvas } from '@/components/widgets/HeroCanvas';
+import { HeroScoreboard } from '@/components/widgets/HeroScoreboard';
 import { ArrowDown } from '@/components/icons';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
@@ -35,6 +36,7 @@ export function Hero() {
       <div className="absolute inset-0 -z-[1]">
         <HeroCanvas />
       </div>
+      <HeroScoreboard />
 
       <Container wide className="flex flex-1 flex-col justify-end pb-12 pt-24 md:pb-16 lg:justify-center lg:pt-28">
         {/* The name is the LCP element, so it is never hidden or animated. */}

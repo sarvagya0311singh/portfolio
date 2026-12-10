@@ -12,6 +12,8 @@ import { projects } from '@/content/projects';
 import { journey } from '@/content/journey';
 import { skills } from '@/content/skills';
 import { formatMonthYear } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 /**
  * The scorer's console: an easter egg for the engineers who visit. Press ` (or
@@ -52,10 +54,49 @@ export function Console() {
   const bodyRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const navigate = useNavigate();
+  const reducedMotion = usePrefersReducedMotion();
+
+  // Getting noticed: on a first visit the button slides in reading "Try the
+  // console", then settles to "Console"; a ring pings now and every 30s until
+  // the console has been opened once (remembered per browser).
+  const [seen, setSeen] = useState(true);
+  const [intro, setIntro] = useState(false);
+  const [pinging, setPinging] = useState(false);
+  useEffect(() => {
+    let opened = false;
+    try {
+      opened = localStorage.getItem('hall-console-opened') === '1';
+    } catch {
+      /* storage blocked: treat as a first visit */
+    }
+    setSeen(opened);
+    if (opened || reducedMotion) return;
+    const timers: number[] = [];
+    const ping = () => {
+      setPinging(true);
+      timers.push(window.setTimeout(() => setPinging(false), 3400));
+    };
+    setIntro(true);
+    timers.push(window.setTimeout(ping, 2300));
+    timers.push(window.setTimeout(() => setIntro(false), 7000));
+    const every = window.setInterval(ping, 30000);
+    return () => {
+      timers.forEach(clearTimeout);
+      clearInterval(every);
+    };
+  }, [reducedMotion]);
 
   const show = useCallback(() => {
     returnTo.current = document.activeElement as HTMLElement | null;
     setOpen(true);
+    setSeen(true);
+    setIntro(false);
+    setPinging(false);
+    try {
+      localStorage.setItem('hall-console-opened', '1');
+    } catch {
+      /* fine: it just pings again next visit */
+    }
   }, []);
   const hide = useCallback(() => {
     setOpen(false);
@@ -269,23 +310,35 @@ export function Console() {
         onClick={show}
         aria-label="Open the console"
         aria-haspopup="dialog"
-        title="Console ( ` )"
-        className="console-trigger absolute right-3 top-3 z-40 md:fixed grid h-11 w-11 place-items-center rounded-full bg-[var(--hall-deep)] text-ivory ring-1 ring-[rgb(244_237_218_/_0.16)] [transition:transform_160ms_var(--ease-out-quart),background-color_200ms_ease] hover:bg-black active:scale-[0.94] md:right-5 md:top-5"
+        title="Console (press ` anywhere)"
+        className={cn(
+          'console-trigger',
+          intro && 'is-intro',
+          pinging && 'is-pinging',
+          seen && 'is-seen'
+        )}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m5 7 5 5-5 5" />
-          <path d="M12 17h7" />
-        </svg>
+        <span className="console-trigger__badge" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m5 7 5 5-5 5" />
+          </svg>
+          <span className="console-caret" />
+        </span>
+        <span className="console-trigger__text">
+          <span className="console-trigger__label">{intro ? 'Try the console' : 'Console'}</span>
+          <kbd className="console-trigger__kbd" aria-hidden="true">
+            `
+          </kbd>
+        </span>
       </button>
 
       {open && (

@@ -35,15 +35,23 @@ export function Cursor() {
     let lastMode = 'idle';
     let pressed = false;
 
-    const follow = () => {
+    // Frame-rate independent follow: the same feel at 60Hz and 120Hz, and quick
+    // enough (≈90% of the way in ~80ms) that the ring reads as attached.
+    let last = 0;
+    const follow = (t: number) => {
       raf = 0;
-      ring.x += (target.x - ring.x) * 0.22;
-      ring.y += (target.y - ring.y) * 0.22;
+      const dt = last ? Math.min(64, t - last) : 16.67;
+      last = t;
+      const a = 1 - Math.pow(1 - 0.42, dt / 16.67);
+      ring.x += (target.x - ring.x) * a;
+      ring.y += (target.y - ring.y) * a;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0)`;
       }
       if (Math.abs(target.x - ring.x) > 0.1 || Math.abs(target.y - ring.y) > 0.1) {
         raf = requestAnimationFrame(follow);
+      } else {
+        last = 0;
       }
     };
 
@@ -59,6 +67,11 @@ export function Cursor() {
       target.x = e.clientX;
       target.y = e.clientY;
       if (dotRef.current) dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      // First move: start the ring on the pointer instead of flying in from a corner.
+      if (ring.x < -50) {
+        ring.x = e.clientX;
+        ring.y = e.clientY;
+      }
       setVisible(true);
       const r = resolve(e.target as Element);
       const next = pressed ? 'down' : r.mode;

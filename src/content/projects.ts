@@ -109,17 +109,17 @@ export const projects: Project[] = [
       ],
       challenges: [
         {
+          title: 'Invisible redeploys',
+          challenge: 'A production redeploy should not interrupt someone in the middle of a game.',
+          resolution:
+            'The server shuts down gracefully with its own close code; the client reconnects on its own and recovers any spin in flight. Proven live with the game open.',
+        },
+        {
           title: 'The stuck spin',
           challenge:
             "Pressing STOP before the server's answer arrived made the game read the previous spin's reels and freeze.",
           resolution:
             'Reproduced it with injected latency and moved one line, so the reels are read from the answer itself, not from a timer.',
-        },
-        {
-          title: 'Invisible redeploys',
-          challenge: 'A production redeploy should not interrupt someone in the middle of a game.',
-          resolution:
-            'The server shuts down gracefully with its own close code; the client reconnects on its own and recovers any spin in flight. Proven live with the game open.',
         },
         {
           title: 'Signing without the SDK',

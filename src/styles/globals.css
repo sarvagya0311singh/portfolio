@@ -609,7 +609,9 @@
 */
 .has-cue-cursor,
 .has-cue-cursor * {
-  cursor: none !important;
+  /* A transparent 1×1 image first: embedded browsers (app webviews) that ignore
+     cursor:none still honour an image cursor. `none` is the fallback. */
+  cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=') 0 0, none !important;
 }
 .cue-cursor {
   position: fixed;
@@ -631,9 +633,9 @@
   will-change: transform;
 }
 .cue-cursor__dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
   border-radius: 9999px;
   background: #fff;
 }
@@ -818,4 +820,262 @@
 }
 .cue-cursor[data-mode='label'] .cue-cursor__label {
   color: #0f1a14;
+}
+
+/* Potting feedback on the Skills table: the pocket gulps (flash + swell) and a
+   "+1" rises out of it (or drops into the cloth from a top pocket). */
+@keyframes pocketGulp {
+  30% {
+    scale: 1.35;
+    box-shadow:
+      0 0 0 3px var(--ball-yellow),
+      0 0 20px 6px rgb(243 193 58 / 0.55);
+  }
+}
+.skills-pocket.is-gulp {
+  animation: pocketGulp 0.5s var(--ease-out-quart);
+}
+.pot-float {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -50%;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ball-yellow);
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  animation: potFloatUp 0.85s var(--ease-out-expo) forwards;
+}
+.pot-float[data-edge='top'] {
+  animation-name: potFloatDown;
+}
+@keyframes potFloatUp {
+  from {
+    opacity: 0;
+    translate: -50% -30%;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: -50% -190%;
+  }
+}
+@keyframes potFloatDown {
+  from {
+    opacity: 0;
+    translate: -50% -70%;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: -50% 110%;
+  }
+}
+
+/* Hero scoreboard: the hint's little cue ball, and the note sliding in. */
+.cue-dot-hint {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--ivory);
+  box-shadow: 0 0 0 0 rgb(244 237 218 / 0.6);
+  animation: cueHint 2.4s var(--ease-out-quart) infinite;
+}
+@keyframes cueHint {
+  0% {
+    box-shadow: 0 0 0 0 rgb(244 237 218 / 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgb(244 237 218 / 0);
+  }
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+.note-in {
+  animation: noteIn 0.3s var(--ease-out-expo);
+}
+
+/*
+  Console button. Phones: a labelled pill in the hero's top-right that scrolls
+  away with the page. md+: pinned bottom-left, slides in on a first visit,
+  pings to get noticed until the console has been opened once.
+*/
+.console-trigger {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3rem;
+  padding: 0.25rem 1rem 0.25rem 0.25rem;
+  border-radius: 9999px;
+  background: #05080a;
+  color: var(--ivory);
+  box-shadow:
+    0 0 0 2px var(--ball-yellow),
+    0 14px 30px -12px rgb(0 0 0 / 0.75);
+  transition:
+    transform 0.16s var(--ease-out-quart),
+    background-color 0.2s ease;
+}
+.console-trigger:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .console-trigger:hover {
+    background: #000;
+    transform: translateY(-2px);
+  }
+  .console-trigger:hover:active {
+    transform: translateY(-2px) scale(0.96);
+  }
+}
+@media (min-width: 768px) {
+  .console-trigger {
+    position: fixed;
+    top: auto;
+    right: auto;
+    left: max(1.5rem, env(safe-area-inset-left));
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    height: 3.25rem;
+  }
+  .console-trigger.is-intro {
+    animation: consoleHop 0.9s var(--ease-out-quart) 1.3s;
+  }
+}
+.console-trigger__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: var(--ball-yellow);
+  color: #1a1405;
+}
+@media (min-width: 768px) {
+  .console-trigger__badge {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+.console-caret {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.7rem;
+  width: 0.45rem;
+  height: 2px;
+  background: currentColor;
+  animation: caretBlink 1.05s steps(1) infinite;
+}
+.console-trigger.is-seen .console-caret {
+  animation: none;
+}
+.console-trigger__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.console-trigger__label {
+  display: inline-block;
+}
+.console-trigger.is-intro .console-trigger__label {
+  animation: labelIn 0.35s var(--ease-out-quart);
+}
+.console-trigger__kbd {
+  display: none;
+  min-width: 1.5rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgb(244 237 218 / 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: #c3cbbb;
+}
+@media (hover: hover) and (pointer: fine) {
+  .console-trigger__kbd {
+    display: inline-block;
+  }
+}
+/* The ping: a yellow ring that swells off the pill and fades. */
+.console-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--ball-yellow);
+  opacity: 0;
+  pointer-events: none;
+}
+.console-trigger.is-pinging::after {
+  animation: consolePing 1.6s var(--ease-out-quart) 2;
+}
+/* A little hop to catch the eye. It never hides the button, so the prerendered
+   page (which can't know whether you've opened the console before) can't flicker. */
+@keyframes consoleHop {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-12px);
+  }
+  45% {
+    transform: none;
+  }
+  62% {
+    transform: translateY(-5px);
+  }
+  78% {
+    transform: none;
+  }
+}
+@keyframes consolePing {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35, 1.6);
+  }
+}
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes labelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-trigger,
+  .console-trigger.is-intro,
+  .console-trigger::after,
+  .console-caret,
+  .console-trigger__label {
+    animation: none !important;
+  }
 }
