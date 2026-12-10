@@ -22,7 +22,7 @@ export function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState('');
-  const [mode, setMode] = useState<'idle' | 'hover' | 'label' | 'down'>('idle');
+  const [mode, setMode] = useState<'idle' | 'hover' | 'label' | 'down' | 'plain'>('idle');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -56,6 +56,9 @@ export function Cursor() {
     };
 
     const resolve = (el: Element | null) => {
+      // Over the snooker table only the precise dot shows, so the ring never
+      // hides the ball you are aiming at.
+      if (el?.closest('[data-cursor-plain]')) return { mode: 'plain' as const, label: '' };
       const labelled = el?.closest<HTMLElement>('[data-cursor]');
       if (labelled) return { mode: 'label' as const, label: labelled.dataset.cursor ?? '' };
       const interactive = el?.closest('a, button, [role="button"], label, summary, input, textarea, select');
@@ -74,7 +77,7 @@ export function Cursor() {
       }
       setVisible(true);
       const r = resolve(e.target as Element);
-      const next = pressed ? 'down' : r.mode;
+      const next = pressed && r.mode !== 'plain' ? 'down' : r.mode;
       if (next !== lastMode) {
         lastMode = next;
         setMode(next);
@@ -82,10 +85,11 @@ export function Cursor() {
       setLabel((prev) => (prev === r.label ? prev : r.label));
       if (!raf) raf = requestAnimationFrame(follow);
     };
-    const onDown = () => {
+    const onDown = (e: PointerEvent) => {
       pressed = true;
-      lastMode = 'down';
-      setMode('down');
+      const plain = (e.target as Element | null)?.closest?.('[data-cursor-plain]');
+      lastMode = plain ? 'plain' : 'down';
+      setMode(plain ? 'plain' : 'down');
     };
     const onUp = (e: PointerEvent) => {
       pressed = false;

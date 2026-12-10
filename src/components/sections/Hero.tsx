@@ -1,25 +1,39 @@
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, useEffect, type CSSProperties } from 'react';
 import { profile } from '@/content/profile';
-import { Container } from '@/components/primitives/Container';
 import { Button } from '@/components/primitives/Button';
 import { Magnetic } from '@/components/primitives/Magnetic';
-import { HeroCanvas } from '@/components/widgets/HeroCanvas';
-import { HeroScoreboard } from '@/components/widgets/HeroScoreboard';
+import { SnookerGame } from '@/components/widgets/SnookerGame';
 import { ArrowDown } from '@/components/icons';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 const at = (i: number): CSSProperties => ({ '--i': i }) as CSSProperties;
 
+/** Length of the opening (big name → side, table emerges), ms. Mirrors globals.css. */
+const INTRO_MS = 1900;
+
 /**
- * First viewport: the lamp-lit table. The name is set huge across two lines in
- * the condensed display face, the rack sits to the right (top band on phones)
- * and breaks shortly after load. Actions sit bottom-left, in the thumb zone.
+ * First viewport: a dark hall with a real snooker table.
+ *
+ * Desktop: the name sits in a narrow column on the left; the table takes about
+ * three-quarters of the screen on the right, with its controls underneath.
+ * Phones: name on top, table and controls below.
+ *
+ * Opening (CSS, first paint, real page loads only): the name lockup appears
+ * large, holds, then shrinks into its column while the table slides in beside it.
  */
 export function Hero() {
   const reduced = usePrefersReducedMotion();
   const [first, ...rest] = profile.name.split(' ');
-  // "Full Stack Engineer × Game Developer": the × is set in the accent colour.
   const roleParts = profile.role.split('×');
+
+  // Once the opening has run, a client-side return to "/" won't replay it.
+  useEffect(() => {
+    const t = window.setTimeout(
+      () => document.documentElement.classList.add('intro-played'),
+      reduced ? 0 : INTRO_MS + 300
+    );
+    return () => clearTimeout(t);
+  }, [reduced]);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
@@ -28,68 +42,63 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="ground-baize felt rail-bottom relative isolate flex min-h-[100svh] flex-col overflow-hidden"
-      style={{ '--lamp-x': '62%', '--lamp-y': '30%' } as CSSProperties}
+      className="hero-hall relative isolate overflow-hidden"
       aria-labelledby="hero-heading"
     >
-      <span aria-hidden="true" className="lamp lamp-on" />
-      <div className="absolute inset-0 -z-[1]">
-        <HeroCanvas />
-      </div>
-      <HeroScoreboard />
+      <span aria-hidden="true" className="hero-glow" />
 
-      <Container wide className="flex flex-1 flex-col justify-end pb-12 pt-24 md:pb-16 lg:justify-center lg:pt-28">
-        {/* The name is the LCP element, so it is never hidden or animated. */}
-        <h1
-          id="hero-heading"
-          tabIndex={-1}
-          className="display text-display leading-[0.84] text-fg outline-none [text-shadow:0_2px_30px_rgb(6_20_14_/_0.35)]"
-        >
-          <span className="block">{first}</span>
-          <span className="block">{rest.join(' ')}</span>
-        </h1>
+      <div className="hero-layout mx-auto w-full max-w-[112rem] px-[var(--spacing-gutter)]">
+        <div className="hero-side">
+          <div className="hero-title">
+            {/* The name is the LCP element: visible from the first paint (the
+                opening only transforms it, never hides it). */}
+            <h1 id="hero-heading" tabIndex={-1} className="hero-name outline-none">
+              <span className="hero-name__first">{first}</span>
+              <span className="hero-name__last">{rest.join(' ')}</span>
+            </h1>
+            <p className="hero-role">
+              {roleParts.map((part, i) => (
+                <Fragment key={i}>
+                  {i > 0 && ' '}
+                  <span className="whitespace-nowrap">
+                    {i > 0 && <span className="hero-role__x">×</span>}
+                    {part.trim()}
+                  </span>
+                </Fragment>
+              ))}
+            </p>
+          </div>
 
-        <p
-          className="hero-item mt-6 max-w-[30ch] text-[clamp(1.25rem,1rem+1vw,1.75rem)] font-semibold leading-snug text-fg"
-          style={at(0)}
-        >
-          {roleParts.map((part, i) => (
-            <Fragment key={i}>
-              {i > 0 && (
-                <span className="px-1 font-display text-[1.3em] font-black leading-none text-accent">
-                  ×
-                </span>
-              )}
-              {part.trim()}
-            </Fragment>
-          ))}
-        </p>
+          <div className="hero-item hero-actions" style={at(0)}>
+            <Magnetic>
+              <Button variant="primary" size="md" onClick={() => scrollTo('projects')}>
+                See the work
+              </Button>
+            </Magnetic>
+            <Magnetic>
+              <Button variant="secondary" size="md" onClick={() => scrollTo('connect')}>
+                Get in touch
+              </Button>
+            </Magnetic>
+          </div>
 
-        <div className="hero-item mt-9 flex flex-wrap items-center gap-3" style={at(1)}>
-          <Magnetic>
-            <Button variant="primary" size="lg" onClick={() => scrollTo('projects')}>
-              See the work
-            </Button>
-          </Magnetic>
-          <Magnetic>
-            <Button variant="secondary" size="lg" onClick={() => scrollTo('connect')}>
-              Get in touch
-            </Button>
-          </Magnetic>
+          <button
+            type="button"
+            onClick={() => scrollTo('about')}
+            className="hero-item hero-scroll group"
+            style={at(1)}
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-hairline-strong transition-[border-color,transform] duration-200 ease-[var(--ease-out-quart)] group-hover:border-fg group-hover:translate-y-0.5">
+              <ArrowDown className="text-sm" />
+            </span>
+            Scroll down
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => scrollTo('about')}
-          className="hero-item group mt-10 inline-flex min-h-11 w-fit items-center gap-2.5 text-sm font-medium text-secondary transition-colors duration-200 hover:text-fg md:mt-14"
-          style={at(2)}
-        >
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-hairline-strong transition-[border-color,transform] duration-200 ease-[var(--ease-out-quart)] group-hover:border-fg group-hover:translate-y-0.5">
-            <ArrowDown className="text-sm" />
-          </span>
-          Scroll down
-        </button>
-      </Container>
+        <div className="hero-game">
+          <SnookerGame />
+        </div>
+      </div>
     </section>
   );
 }

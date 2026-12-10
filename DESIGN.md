@@ -74,3 +74,24 @@ a static grid.
 | Sticky footer reveal | `.site-main` / `.site-footer` | The page lifts off the pinned black-ball footer and its full-width name sign-off. |
 | Console | `layout/Console.tsx` | Press ` or the corner button. Answers come from the content files; `rack` re-breaks the hero table. |
 | Film grain | `.film-grain` | One static noise layer at 6% opacity. |
+
+## Hero: the playable table (Dec 2026)
+
+- **Layout:** a black hall (`.hero-hall`, `#050806`) with a soft lamp glow. On desktop the name
+  lockup sits in a narrow left column and the table takes about 70–75% of the width
+  (`--table-w`); on phones the name is on top and the table spans the width. The controls sit
+  under the table.
+- **Name lockup:** first name in Bodoni Moda italic (self-hosted, preloaded), surname in Big
+  Shoulders, role in tracked caps with a yellow ×.
+- **Opening:** the lockup starts at 2.5× (1.6× on phones), roughly centred, holds, then shrinks
+  into its column (1.9s, `--ease-in-out`). The table slides in from 1.05s. It plays only on a real
+  page load (`html.intro-played`) and never under reduced motion.
+- **Game (`widgets/SnookerGame.tsx`):**
+  - A 1000 × 500 unit table with 15 reds and the colours on their spots.
+  - "Play" takes the table. Only the white is struck: point to aim (whole table, rails
+    included), press and hold for power (the meter swings), release to shoot. On a keyboard,
+    ←/→ aims, Space powers and R restarts.
+  - Potted balls leave play and score their value; potting the white is a −4 foul and it
+    returns to the D.
+  - Physics use adaptive sub-steps (≤ ⅕ ball radius per step), so cut shots leave on the right
+    line. The best score is stored per browser.

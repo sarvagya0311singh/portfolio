@@ -157,7 +157,7 @@ export function Console() {
                 ['skills', 'the tools on the table'],
                 ['contact', 'how to reach me'],
                 ['resume', 'download the CV'],
-                ['rack', 're-rack the hero table and break'],
+                ['rack', 'restart the snooker table'],
                 ['clear · exit', 'tidy up · close'],
               ].map(([c, d]) => (
                 <li key={c}>
@@ -252,7 +252,7 @@ export function Console() {
         res.push(out('Opening the CV in a new tab.'));
         break;
       case 'rack':
-        res.push(out('Racking up… break!'));
+        res.push(out('Racking up a fresh table…'));
         setTimeout(() => {
           hide();
           if (window.location.pathname !== '/') navigate('/');
