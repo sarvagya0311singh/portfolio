@@ -7,6 +7,8 @@ import { Media } from '@/components/primitives/Media';
 import { StatusDot } from '@/components/widgets/StatusDot';
 import { ArrowUpRight, ArrowRight } from '@/components/icons';
 import type { Project } from '@/types/content';
+import { cn } from '@/lib/cn';
+import { Magnetic } from '@/components/primitives/Magnetic';
 
 const featured = projects.filter((p) => p.featured);
 
@@ -28,7 +30,7 @@ export function Projects() {
       <div className="space-y-28 md:space-y-40">
         {featured.map((project, i) => (
           <Reveal key={project.slug}>
-            <ProjectCard project={project} n={i + 1} total={featured.length} />
+            <ProjectCard project={project} n={i + 1} total={featured.length} flip={i % 2 === 1} />
           </Reveal>
         ))}
       </div>
@@ -36,25 +38,47 @@ export function Projects() {
   );
 }
 
-function ProjectCard({ project, n, total }: { project: Project; n: number; total: number }) {
+/** `flip` puts the details on the left and the image on the right (alternating rows). */
+function ProjectCard({
+  project,
+  n,
+  total,
+  flip = false,
+}: {
+  project: Project;
+  n: number;
+  total: number;
+  flip?: boolean;
+}) {
   const challenge = project.caseStudy?.challenges[0]?.challenge;
   const topMetric = project.metrics[0];
   const liveLink = project.links.find((l) => l.kind === 'live');
   const href = `/work/${project.slug}`;
 
   return (
-    <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
+    <article
+      className={cn(
+        'grid items-center gap-10 lg:gap-16 xl:gap-24',
+        flip
+          ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]'
+          : 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'
+      )}
+    >
       {/* Visual: the cover opens the case study too, so the biggest thing is clickable. */}
       <RouterLink
         to={href}
         tabIndex={-1}
-        className="project-cover group/cover relative block min-w-0 overflow-hidden rounded-lg bg-[#0f1a14] p-2 shadow-[0_30px_60px_-30px_rgb(15_26_20_/_0.55)] md:p-3"
+        data-cursor="Open case"
+        className={cn(
+          'project-cover group/cover relative block min-w-0 overflow-hidden rounded-lg bg-[#0f1a14] p-2 shadow-[0_30px_60px_-30px_rgb(15_26_20_/_0.55)] md:p-3',
+          flip && 'lg:order-2'
+        )}
       >
         {project.cover ? (
           <Media
             src={project.cover.src}
             alt={project.cover.alt}
-            aspectRatio="4 / 3"
+            aspectRatio={project.cover.aspectRatio ?? '4 / 3'}
             className="rounded-[4px]"
           />
         ) : (
@@ -62,7 +86,7 @@ function ProjectCard({ project, n, total }: { project: Project; n: number; total
         )}
       </RouterLink>
 
-      <div className="min-w-0">
+      <div className={cn('min-w-0', flip && 'lg:order-1')}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="inline-flex items-center gap-2 rounded-full bg-fg px-3 py-1 text-xs font-bold uppercase tracking-[0.1em] text-canvas">
             <span aria-hidden="true" className="ball h-2.5 w-2.5" />
@@ -116,15 +140,17 @@ function ProjectCard({ project, n, total }: { project: Project; n: number; total
         </ul>
 
         <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <RouterLink
-            to={href}
-            className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-fg py-3 pl-6 pr-3 text-base font-semibold text-canvas [transition:background-color_200ms_ease,transform_160ms_var(--ease-out-quart)] hover:bg-[var(--ball-red)] active:scale-[0.97]"
-          >
-            Open case
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-canvas text-fg transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-x-0.5">
-              <ArrowRight />
-            </span>
-          </RouterLink>
+          <Magnetic>
+            <RouterLink
+              to={href}
+              className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-fg py-3 pl-6 pr-3 text-base font-semibold text-canvas [transition:background-color_200ms_ease,transform_160ms_var(--ease-out-quart)] hover:bg-[var(--ball-red)] active:scale-[0.97]"
+            >
+              Open case
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-canvas text-fg transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-x-0.5">
+                <ArrowRight />
+              </span>
+            </RouterLink>
+          </Magnetic>
 
           {liveLink && (
             <a

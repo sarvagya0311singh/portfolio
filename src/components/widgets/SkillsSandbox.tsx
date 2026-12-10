@@ -43,7 +43,8 @@ const FILTERS: Filter[] = ['ALL', 'DEV', 'BACKEND', 'CLOUD', 'TOOLS'];
 // always rest on the true base of the box (measuring the container at init would
 // read its pre-physics height and leave the floor floating above the bottom).
 const PHYSICS_H = 440;
-const countFor = (f: Filter) => (f === 'ALL' ? CHIPS.length : CHIPS.filter((c) => c.macro === f).length);
+const countFor = (f: Filter) =>
+  f === 'ALL' ? CHIPS.length : CHIPS.filter((c) => c.macro === f).length;
 
 /**
  * An interactive physics playground for the tech stack: drag, throw, and
@@ -57,14 +58,12 @@ export function SkillsSandbox() {
   const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)', false);
   const [filter, setFilter] = useState<Filter>('ALL');
   const [physicsOn, setPhysicsOn] = useState(false);
+  const [pots, setPots] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const matches = useMemo(
-    () => CHIPS.map((c) => filter === 'ALL' || c.macro === filter),
-    [filter]
-  );
+  const matches = useMemo(() => CHIPS.map((c) => filter === 'ALL' || c.macro === filter), [filter]);
 
   useEffect(() => {
     if (reduced || !finePointer) return;
@@ -149,8 +148,69 @@ export function SkillsSandbox() {
         container.addEventListener('dblclick', onDbl);
 
         const runner = Runner.create();
+
+        // Pockets: the six real pockets drawn on the rail. A chip that reaches one
+        // while moving with some pace is potted. It sinks into the pocket, the
+        // score ticks, and it drops back in from the top, so no skill is ever lost.
+        const pockets = [
+          { x: 0, y: 0 },
+          { x: W / 2, y: 0 },
+          { x: W, y: 0 },
+          { x: 0, y: H },
+          { x: W / 2, y: H },
+          { x: W, y: H },
+        ];
+        const POT_R = 34;
+        const POT_MS = 260;
+        const potting = new Map<
+          number,
+          { t0: number; fx: number; fy: number; px: number; py: number }
+        >();
+
         const paint = () => {
+          const now = performance.now();
           for (const { body, el, w, h } of bodies) {
+            const pot = potting.get(body.id);
+            if (pot) {
+              const p = Math.min(1, (now - pot.t0) / POT_MS);
+              const e = 1 - Math.pow(1 - p, 3);
+              const x = pot.fx + (pot.px - pot.fx) * e;
+              const y = pot.fy + (pot.py - pot.fy) * e;
+              el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) scale(${1 - 0.75 * e})`;
+              el.style.opacity = String(1 - e);
+              if (p >= 1) {
+                potting.delete(body.id);
+                Body.setPosition(body, { x: w / 2 + Math.random() * Math.max(1, W - w), y: -60 });
+                Body.setVelocity(body, { x: 0, y: 0 });
+                Body.setAngularVelocity(body, 0);
+                Body.setAngle(body, 0);
+                Composite.add(world, body);
+                el.style.opacity = '';
+              }
+              continue;
+            }
+            if (body.speed > 3) {
+              for (const pk of pockets) {
+                if (Math.hypot(body.position.x - pk.x, body.position.y - pk.y) < POT_R) {
+                  potting.set(body.id, {
+                    t0: now,
+                    fx: body.position.x,
+                    fy: body.position.y,
+                    px: pk.x,
+                    py: pk.y,
+                  });
+                  // Let go of it if it's being dragged, so the constraint never holds a removed body.
+                  if (mc.body === body) {
+                    mc.body = null as unknown as typeof mc.body;
+                    mc.constraint.bodyB = null as unknown as typeof mc.constraint.bodyB;
+                  }
+                  Composite.remove(world, body);
+                  setPots((n) => n + 1);
+                  break;
+                }
+              }
+              if (potting.has(body.id)) continue;
+            }
             el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
           }
         };
@@ -198,7 +258,11 @@ export function SkillsSandbox() {
   return (
     <div>
       {/* Filters */}
-      <div className="mb-7 flex flex-wrap items-center gap-2" role="group" aria-label="Filter skills">
+      <div
+        className="mb-7 flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Filter skills"
+      >
         {FILTERS.map((f) => (
           <button
             key={f}
@@ -224,8 +288,22 @@ export function SkillsSandbox() {
           </button>
         ))}
         {physicsOn && (
-          <span className="ml-auto hidden items-center self-center text-sm text-secondary sm:inline-flex">
+          <span className="ml-auto hidden items-center gap-4 self-center text-sm text-secondary sm:inline-flex">
             Drag · throw · double-click = shockwave
+            <span
+              className="inline-flex items-baseline gap-2 rounded-md bg-[var(--hall-deep)] px-3 py-1.5 text-ivory ring-1 ring-[rgb(244_237_218_/_0.12)]"
+              aria-hidden="true"
+            >
+              <span className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-[#c3cbbb]">
+                Pots
+              </span>
+              <span
+                key={pots}
+                className="score-pop display text-xl leading-none text-[var(--ball-yellow)] tnum"
+              >
+                {pots}
+              </span>
+            </span>
           </span>
         )}
       </div>
@@ -235,39 +313,42 @@ export function SkillsSandbox() {
         {POCKETS.map((pos) => (
           <span key={pos} aria-hidden="true" className={cn('skills-pocket', pos)} />
         ))}
-      <div
-        ref={containerRef}
-        className={cn(
-          'ground-baize relative overflow-hidden rounded-[12px]',
-          physicsOn ? 'h-[440px] touch-none' : 'min-h-[220px] p-5 md:p-7'
-        )}
-        style={{ background: 'radial-gradient(ellipse 80% 90% at 50% 30%, var(--baize-lit), var(--baize) 60%, var(--baize-deep))' }}
-      >
-        <ul className={cn('contents', !physicsOn && 'flex flex-wrap gap-2')}>
-          {CHIPS.map((chip, i) => (
-            <li key={chip.name} className={physicsOn ? 'contents' : undefined}>
-              <button
-                type="button"
-                ref={(el) => {
-                  chipRefs.current[i] = el;
-                }}
-                tabIndex={-1}
-                aria-hidden={!matches[i]}
-                className={cn(
-                  'select-none whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.9375rem] font-semibold transition-opacity duration-300 ease-[var(--ease-out-quart)]',
-                  chip.level === 'core'
-                    ? 'bg-ivory text-[#0f1a14] shadow-[0_3px_6px_-2px_rgb(0_0_0_/_0.5)]'
-                    : 'border border-[rgb(244_237_218_/_0.28)] bg-[var(--baize-deep)] text-ivory shadow-[0_3px_6px_-2px_rgb(0_0_0_/_0.45)]',
-                  physicsOn && 'cursor-grab active:cursor-grabbing',
-                  matches[i] ? 'opacity-100' : 'opacity-20'
-                )}
-              >
-                {chip.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+        <div
+          ref={containerRef}
+          className={cn(
+            'ground-baize relative overflow-hidden rounded-[12px]',
+            physicsOn ? 'h-[440px] touch-none' : 'min-h-[220px] p-5 md:p-7'
+          )}
+          style={{
+            background:
+              'radial-gradient(ellipse 80% 90% at 50% 30%, var(--baize-lit), var(--baize) 60%, var(--baize-deep))',
+          }}
+        >
+          <ul className={cn('contents', !physicsOn && 'flex flex-wrap gap-2')}>
+            {CHIPS.map((chip, i) => (
+              <li key={chip.name} className={physicsOn ? 'contents' : undefined}>
+                <button
+                  type="button"
+                  ref={(el) => {
+                    chipRefs.current[i] = el;
+                  }}
+                  tabIndex={-1}
+                  aria-hidden={!matches[i]}
+                  className={cn(
+                    'select-none whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.9375rem] font-semibold transition-opacity duration-300 ease-[var(--ease-out-quart)]',
+                    chip.level === 'core'
+                      ? 'bg-ivory text-[#0f1a14] shadow-[0_3px_6px_-2px_rgb(0_0_0_/_0.5)]'
+                      : 'border border-[rgb(244_237_218_/_0.28)] bg-[var(--baize-deep)] text-ivory shadow-[0_3px_6px_-2px_rgb(0_0_0_/_0.45)]',
+                    physicsOn && 'cursor-grab active:cursor-grabbing',
+                    matches[i] ? 'opacity-100' : 'opacity-20'
+                  )}
+                >
+                  {chip.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

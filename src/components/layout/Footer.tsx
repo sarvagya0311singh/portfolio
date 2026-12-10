@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { profile } from '@/content/profile';
 import { ArrowUp } from '@/components/icons';
+import { Ticker } from './Ticker';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 function LiveClock() {
@@ -39,8 +40,9 @@ export function Footer() {
   const toTop = () => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
 
   return (
-    <footer data-site-footer className="bg-[var(--hall-deep)] py-12 text-sm text-secondary">
-      <div className="mx-auto grid max-w-[87.5rem] items-start gap-8 px-[var(--spacing-gutter)] md:grid-cols-3">
+    <footer data-site-footer className="site-footer overflow-hidden bg-[var(--hall-deep)] text-sm text-secondary">
+      <Ticker />
+      <div className="mx-auto grid max-w-[87.5rem] items-start gap-8 px-[var(--spacing-gutter)] pt-12 md:grid-cols-3">
         <div className="flex min-h-11 items-center gap-3">
           <span
             aria-hidden="true"
@@ -82,6 +84,15 @@ export function Footer() {
           </p>
         </div>
       </div>
+
+      {/* The sign-off: the name set across the full width, like lettering on the
+          wall of the hall. Decorative; the name is already in the page heading. */}
+      <p
+        aria-hidden="true"
+        className="display mt-10 select-none whitespace-nowrap px-[var(--spacing-gutter)] text-center text-[14vw] leading-[0.78] text-[rgb(244_237_218_/_0.07)]"
+      >
+        {profile.name}
+      </p>
     </footer>
   );
 }

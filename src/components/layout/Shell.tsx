@@ -4,6 +4,8 @@ import { LazyMotion, domAnimation } from 'motion/react';
 import { Footer } from './Footer';
 import { SkipLink } from './SkipLink';
 import { SectionNav } from './SectionNav';
+import { Cursor } from './Cursor';
+import { Console } from './Console';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 /**
@@ -50,11 +52,14 @@ export function Shell() {
         ref={mainRef}
         key={location.pathname}
         tabIndex={-1}
-        className="page-enter outline-none"
+        className="site-main page-enter outline-none"
       >
         <Suspense fallback={null}>{outlet}</Suspense>
       </main>
       <Footer />
+      <Console />
+      <div aria-hidden="true" className="film-grain" />
+      <Cursor />
     </LazyMotion>
   );
 }

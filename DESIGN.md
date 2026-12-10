@@ -62,3 +62,15 @@ Tokens: `--ease-out-expo` (0.16, 1, 0.3, 1) for one-time entrances, `--ease-out-
 
 Reduced motion keeps opacity changes only. Canvases draw a still rack, and physics falls back to
 a static grid.
+
+## Signature features
+
+| Feature | Where | Notes |
+|---|---|---|
+| Cue-ball cursor | `layout/Cursor.tsx` | Fine pointers only, off under reduced motion. Exact dot plus trailing ring; `data-cursor="…"` turns it into a labelled ivory pill. |
+| Magnetic buttons | `primitives/Magnetic.tsx` | Hero CTAs and "Open case". Spring pull capped at ~12px; mouse only. |
+| Working pockets | `widgets/SkillsSandbox.tsx` | A chip thrown into a pocket sinks (260ms), the Pots score ticks, and it drops back in, so no skill is lost. |
+| Scoreboard ticker | `layout/Ticker.tsx` | Broadcast-style strap at the top of the footer; existing facts only; pauses on hover, static under reduced motion. |
+| Sticky footer reveal | `.site-main` / `.site-footer` | The page lifts off the pinned black-ball footer and its full-width name sign-off. |
+| Console | `layout/Console.tsx` | Press ` or the corner button. Answers come from the content files; `rack` re-breaks the hero table. |
+| Film grain | `.film-grain` | One static noise layer at 6% opacity. |

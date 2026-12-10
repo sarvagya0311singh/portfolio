@@ -13,7 +13,14 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
  * Reduced motion draws the unbroken rack once and never animates.
  */
 
-type Ball = { x: number; y: number; vx: number; vy: number; color: string; sprite?: HTMLCanvasElement };
+type Ball = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  sprite?: HTMLCanvasElement;
+};
 
 const COLORS = {
   red: '#c8323b',
@@ -231,7 +238,7 @@ export function HeroCanvas({ className }: { className?: string }) {
     }
 
     // The break: the cue ball is struck into the apex of the reds.
-    breakTimer = window.setTimeout(() => {
+    const strike = () => {
       const cue = balls[0];
       const apex = balls[6];
       if (!cue || !apex) return;
@@ -242,7 +249,17 @@ export function HeroCanvas({ className }: { className?: string }) {
       cue.vx = (dx / d) * speed;
       cue.vy = (dy / d) * speed;
       wake();
-    }, 650);
+    };
+    breakTimer = window.setTimeout(strike, 650);
+
+    // The console's `rack` command: rack the balls again and break once more.
+    const onRerack = () => {
+      clearTimeout(breakTimer);
+      rack();
+      draw();
+      breakTimer = window.setTimeout(strike, 700);
+    };
+    window.addEventListener('hall:rerack', onRerack);
 
     // A mouse/pen pointer is an invisible cue ball.
     let px = -1e4;
@@ -304,6 +321,7 @@ export function HeroCanvas({ className }: { className?: string }) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('hall:rerack', onRerack);
     };
   }, [reduced]);
 

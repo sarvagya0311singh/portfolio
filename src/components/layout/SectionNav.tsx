@@ -50,8 +50,10 @@ export function SectionNav() {
         if (el && el.offsetTop <= ref) current = i;
       }
       if (atBottom) current = SECTIONS.length - 1;
-      const footer = document.querySelector<HTMLElement>('[data-site-footer]');
-      const footerIn = footer ? footer.getBoundingClientRect().top < window.innerHeight - 40 : false;
+      // The footer is pinned under the page (sticky reveal), so "at the footer"
+      // means the bottom of <main> has scrolled up into view.
+      const main = document.getElementById('main');
+      const footerIn = main ? main.getBoundingClientRect().bottom < window.innerHeight - 40 : false;
       setActive((prev) => (prev === current ? prev : current));
       setAtFooter((prev) => (prev === footerIn ? prev : footerIn));
     };

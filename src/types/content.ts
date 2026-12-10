@@ -74,6 +74,34 @@ export interface Cover {
   src: string;
   alt: string;
   poster?: string;
+  /** CSS aspect-ratio of the image, e.g. "59 / 40"; defaults per layout when omitted. */
+  aspectRatio?: string;
+}
+
+export interface DiagramNode {
+  id: string;
+  label: string;
+  detail: string;
+  /** Where it runs, e.g. "Railway" or "AWS Lambda · ap-southeast-2". */
+  host?: string;
+  /** Main row (0) or hanging below a main-row node (1). */
+  row?: 0 | 1;
+  /** For row-1 nodes: the main-row node it hangs under. */
+  under?: string;
+}
+
+export interface DiagramEdge {
+  from: string;
+  to: string;
+  label: string;
+}
+
+export interface GalleryImage {
+  src: string;
+  alt: string;
+  caption: string;
+  /** Live capture from the running product, or a mockup composed from real assets. */
+  source: 'live' | 'mockup';
 }
 
 export interface CaseStudy {
@@ -83,13 +111,33 @@ export interface CaseStudy {
   architecture?: {
     summary: string;
     diagram?: string;
+    /** A small system diagram, rendered as boxes and labelled connectors. */
+    flow?: { nodes: DiagramNode[]; edges: DiagramEdge[] };
     notes: string[];
   };
-  challenges: { challenge: string; resolution: string }[];
+  challenges: { title?: string; challenge: string; resolution: string }[];
   outcome: string;
   learnings: string[];
   duration?: string;
   teamSize?: number;
+  /** Free-text team description, shown instead of teamSize when set. */
+  team?: string;
+  /** Section titles that differ from the defaults (Context, Problem, Approach). */
+  labels?: Partial<Record<'context' | 'problem' | 'approach', string>>;
+  /** A short, prominent disclaimer shown in the header (e.g. "virtual coins only"). */
+  notice?: string;
+  /** Small print under the header links (hosting caveats, source availability). */
+  linkNote?: string;
+  /** The full numbers strip shown under the cover; replaces the header metrics. */
+  stats?: Metric[];
+  /** Feature groups, e.g. "The game", "The platform". */
+  features?: { title: string; items: string[] }[];
+  gallery?: GalleryImage[];
+  /** How the work was run: process, tooling, who did what. */
+  process?: { summary: string; points: string[] };
+  /** What is honestly not done yet. */
+  notDone?: string[];
+  roadmap?: { summary: string; items: string[] };
 }
 
 export interface Project {

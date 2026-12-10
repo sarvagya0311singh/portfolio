@@ -173,13 +173,15 @@ function Entry({ entry, n, setNode, setCard }: EntryProps) {
           className="jn-ball ball block h-6 w-6"
           style={{ '--ball': meta.ball } as CSSProperties}
         />
-        {/* connector: to the right on mobile; on the card's side at lg */}
+        {/* connector: to the right on mobile; on the card's side at lg. Its length is
+            exactly half the column gap (gap-x-20 = 5rem) minus the ball's radius, so it
+            stops at the card's border instead of running into its text. */}
         <span
           className={cn(
             'jn-connector absolute top-1/2 h-[2px] -translate-y-1/2',
             onLeft
-              ? 'left-full w-6 lg:left-auto lg:right-full lg:w-[4.25rem]'
-              : 'left-full w-6 lg:w-[4.25rem]'
+              ? 'left-full w-6 lg:left-auto lg:right-full lg:w-[1.75rem]'
+              : 'left-full w-6 lg:w-[1.75rem]'
           )}
         />
       </span>

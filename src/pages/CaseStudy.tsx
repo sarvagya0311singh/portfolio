@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Seo } from '@/components/layout/Seo';
 import { caseStudySeo } from '@/content/seo';
@@ -10,6 +10,7 @@ import { StatusDot } from '@/components/widgets/StatusDot';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { ArrowRight } from '@/components/icons';
 import { Media } from '@/components/primitives/Media';
+import { SystemDiagram } from '@/components/widgets/SystemDiagram';
 import { cn } from '@/lib/cn';
 import NotFound from './NotFound';
 
@@ -34,18 +35,26 @@ export default function CaseStudy() {
   const sections = useMemo(() => {
     if (!cs) return [];
     const s: { id: string; label: string }[] = [
-      { id: 'cs-context', label: 'Context' },
-      { id: 'cs-problem', label: 'Problem' },
-      { id: 'cs-approach', label: 'Approach' },
+      { id: 'cs-context', label: cs.labels?.context ?? 'Context' },
+      { id: 'cs-outcome', label: 'Outcome' },
+      { id: 'cs-problem', label: cs.labels?.problem ?? 'Problem' },
+      { id: 'cs-approach', label: cs.labels?.approach ?? 'Approach' },
     ];
     if (cs.architecture) s.push({ id: 'cs-architecture', label: 'Architecture' });
+    if (cs.features?.length) s.push({ id: 'cs-features', label: "What's in it" });
+    if (cs.gallery?.length) s.push({ id: 'cs-screens', label: 'Screens' });
+    if (cs.process) s.push({ id: 'cs-process', label: 'How I worked' });
     if (cs.challenges.length) s.push({ id: 'cs-challenges', label: 'Challenges' });
-    s.push({ id: 'cs-outcome', label: 'Outcome' });
+    if (cs.notDone?.length) s.push({ id: 'cs-not-done', label: 'Not done yet' });
+    if (cs.roadmap) s.push({ id: 'cs-roadmap', label: "What's next" });
     if (cs.learnings.length) s.push({ id: 'cs-learnings', label: 'Learnings' });
     return s;
   }, [cs]);
 
   const active = useActiveSection(sections.map((s) => s.id));
+  const num = (id: string) =>
+    String(sections.findIndex((x) => x.id === id) + 1).padStart(2, '0');
+  const label = (id: string) => sections.find((x) => x.id === id)?.label ?? '';
 
   if (!project) return <NotFound />;
 
@@ -92,12 +101,31 @@ export default function CaseStudy() {
           </h1>
           <p className="mt-5 max-w-[56ch] text-lead text-fg text-pretty">{project.tagline}</p>
 
-          <dl className="mt-8 grid gap-6 sm:grid-cols-3">
+          {cs?.notice && (
+            <p className="mt-6 inline-flex max-w-[64ch] items-start gap-3 rounded-xl border-2 border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-4 py-3 text-[0.9375rem] font-medium leading-snug text-fg">
+              <span aria-hidden="true" className="ball mt-0.5 h-3.5 w-3.5" style={{ '--ball': 'var(--ball-yellow)' } as CSSProperties} />
+              {cs.notice}
+            </p>
+          )}
+
+          <dl className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Role</dt>
               <dd className="mt-1.5 text-sm text-secondary">{project.role}</dd>
             </div>
-            {project.caseStudy?.teamSize !== undefined && (
+            {cs?.duration && (
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Timeline</dt>
+                <dd className="mt-1.5 text-sm text-secondary">{cs.duration}</dd>
+              </div>
+            )}
+            {cs?.team && (
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Team</dt>
+                <dd className="mt-1.5 text-sm text-secondary">{cs.team}</dd>
+              </div>
+            )}
+            {!cs?.team && project.caseStudy?.teamSize !== undefined && (
               <div>
                 <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Team</dt>
                 <dd className="mt-1.5 text-sm text-secondary">
@@ -107,7 +135,7 @@ export default function CaseStudy() {
                 </dd>
               </div>
             )}
-            <div>
+            <div className="sm:col-span-2 lg:col-span-3">
               <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Stack</dt>
               <dd className="mt-1.5 flex flex-wrap gap-1.5">
                 {project.stack.map((s) => (
@@ -122,7 +150,7 @@ export default function CaseStudy() {
             </div>
           </dl>
 
-          {project.metrics.length > 0 && (
+          {project.metrics.length > 0 && !cs?.stats && (
             <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
               {project.metrics.map((m) => (
                 <li key={`${m.value}-${m.label}`}>
@@ -143,6 +171,9 @@ export default function CaseStudy() {
               ))}
             </div>
           )}
+          {cs?.linkNote && (
+            <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-muted">{cs.linkNote}</p>
+          )}
         </header>
 
         {project.cover && (
@@ -150,23 +181,41 @@ export default function CaseStudy() {
             <Media
               src={project.cover.src}
               alt={project.cover.alt}
-              aspectRatio="16 / 9"
+              aspectRatio={project.cover.aspectRatio ?? '16 / 9'}
               priority
               className="rounded-[4px]"
             />
           </div>
         )}
 
+        {cs?.stats && (
+          <section aria-label="By the numbers" className="mt-12">
+            <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border-2 border-hairline bg-hairline sm:grid-cols-3 lg:grid-cols-4">
+              {cs.stats.map((m) => (
+                <li key={m.label} className="bg-canvas p-4 md:p-5">
+                  <div className="display text-[clamp(2.25rem,1.8rem+1.5vw,3.25rem)] leading-[0.85] text-accent tnum">
+                    {m.value}
+                  </div>
+                  <div className="mt-2 text-sm font-medium leading-snug text-secondary">{m.label}</div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {cs ? (
           <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_16rem] lg:gap-16">
-            <article className="min-w-0 space-y-14">
-              <Block id="cs-context" index="01" label="Context">
+            <article className="min-w-0 space-y-16">
+              <Block id="cs-context" index={num('cs-context')} label={label('cs-context')}>
                 <Prose>{cs.context}</Prose>
               </Block>
-              <Block id="cs-problem" index="02" label="Problem">
+              <Block id="cs-outcome" index={num('cs-outcome')} label="Outcome">
+                <Prose>{cs.outcome}</Prose>
+              </Block>
+              <Block id="cs-problem" index={num('cs-problem')} label={label('cs-problem')}>
                 <Prose>{cs.problem}</Prose>
               </Block>
-              <Block id="cs-approach" index="03" label="Approach">
+              <Block id="cs-approach" index={num('cs-approach')} label={label('cs-approach')}>
                 <ol className="space-y-4">
                   {cs.approach.map((a, i) => (
                     <li key={i} className="flex gap-4">
@@ -182,26 +231,87 @@ export default function CaseStudy() {
               </Block>
 
               {cs.architecture && (
-                <Block id="cs-architecture" index="04" label="Architecture">
+                <Block id="cs-architecture" index={num('cs-architecture')} label="Architecture">
                   <Prose>{cs.architecture.summary}</Prose>
-                  <ul className="mt-5 space-y-3">
-                    {cs.architecture.notes.map((note, i) => (
-                      <li key={i} className="flex gap-3 text-secondary">
-                        <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                        <span className="max-w-[64ch] leading-relaxed">{note}</span>
+                  {cs.architecture.flow && (
+                    <SystemDiagram
+                      nodes={cs.architecture.flow.nodes}
+                      edges={cs.architecture.flow.edges}
+                      label={`${project.title} system diagram`}
+                    />
+                  )}
+                  {cs.architecture.flow && (
+                    <h3 className="mb-3 mt-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                      Key rules
+                    </h3>
+                  )}
+                  <Bullets items={cs.architecture.notes} />
+                </Block>
+              )}
+
+              {cs.features && cs.features.length > 0 && (
+                <Block id="cs-features" index={num('cs-features')} label="What's in it">
+                  <div className="space-y-10">
+                    {cs.features.map((g) => (
+                      <div key={g.title}>
+                        <h3 className="text-lg font-bold text-fg">{g.title}</h3>
+                        <div className="mt-3">
+                          <Bullets items={g.items} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Block>
+              )}
+
+              {cs.gallery && cs.gallery.length > 0 && (
+                <Block id="cs-screens" index={num('cs-screens')} label="Screens">
+                  <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2">
+                    {cs.gallery.map((g, i) => (
+                      <li key={g.src} className={i === 0 ? 'sm:col-span-2' : undefined}>
+                        <figure>
+                          <a
+                            href={g.src}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-cursor="View"
+                            className="project-cover block overflow-hidden rounded-lg bg-[#05070c] p-1.5"
+                          >
+                            <Media src={g.src} alt={g.alt} aspectRatio="59 / 40" className="rounded-[4px]" />
+                            <span className="sr-only">(opens full size in a new tab)</span>
+                          </a>
+                          <figcaption className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <span className="text-sm font-semibold text-fg">{g.caption}</span>
+                            <span className="text-xs font-medium text-muted">
+                              {g.source === 'live' ? 'Live capture' : 'Mockup from the real assets'}
+                            </span>
+                          </figcaption>
+                        </figure>
                       </li>
                     ))}
                   </ul>
                 </Block>
               )}
 
+              {cs.process && (
+                <Block id="cs-process" index={num('cs-process')} label="How I worked">
+                  <Prose>{cs.process.summary}</Prose>
+                  <div className="mt-5">
+                    <Bullets items={cs.process.points} />
+                  </div>
+                </Block>
+              )}
+
               {cs.challenges.length > 0 && (
-                <Block id="cs-challenges" index="05" label="Challenges">
-                  <ul className="space-y-6">
+                <Block id="cs-challenges" index={num('cs-challenges')} label="Challenges">
+                  <ul className="grid gap-5 md:grid-cols-2">
                     {cs.challenges.map((c, i) => (
-                      <li key={i} className="rounded-xl border-2 border-hairline p-5 md:p-6">
-                        <p className="font-medium text-fg">{c.challenge}</p>
-                        <p className="mt-2 flex gap-2 text-secondary">
+                      <li key={i} className="flex flex-col rounded-xl border-2 border-hairline p-5 md:p-6">
+                        {c.title && (
+                          <h3 className="display mb-3 text-[1.625rem] leading-none text-fg">{c.title}</h3>
+                        )}
+                        <p className="font-medium leading-relaxed text-fg">{c.challenge}</p>
+                        <p className="mt-3 flex gap-2 text-secondary">
                           <ArrowRight className="mt-1 shrink-0 text-accent" />
                           <span className="max-w-[60ch] leading-relaxed">{c.resolution}</span>
                         </p>
@@ -211,20 +321,24 @@ export default function CaseStudy() {
                 </Block>
               )}
 
-              <Block id="cs-outcome" index="06" label="Outcome">
-                <Prose>{cs.outcome}</Prose>
-              </Block>
+              {cs.notDone && cs.notDone.length > 0 && (
+                <Block id="cs-not-done" index={num('cs-not-done')} label="Not done yet">
+                  <Bullets items={cs.notDone} />
+                </Block>
+              )}
+
+              {cs.roadmap && (
+                <Block id="cs-roadmap" index={num('cs-roadmap')} label="What's next">
+                  <Prose>{cs.roadmap.summary}</Prose>
+                  <div className="mt-5">
+                    <Bullets items={cs.roadmap.items} />
+                  </div>
+                </Block>
+              )}
 
               {cs.learnings.length > 0 && (
-                <Block id="cs-learnings" index="07" label="Learnings">
-                  <ul className="space-y-3">
-                    {cs.learnings.map((l, i) => (
-                      <li key={i} className="flex gap-3 text-fg">
-                        <span aria-hidden="true" className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                        <span className="max-w-[64ch] leading-relaxed text-pretty">{l}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <Block id="cs-learnings" index={num('cs-learnings')} label="Learnings">
+                  <Bullets items={cs.learnings} tone="fg" />
                 </Block>
               )}
             </article>
@@ -317,6 +431,21 @@ function Block({
       </h2>
       {children}
     </section>
+  );
+}
+
+function Bullets({ items, tone = 'secondary' }: { items: string[]; tone?: 'fg' | 'secondary' }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((t, i) => (
+        <li key={i} className={cn('flex gap-3', tone === 'fg' ? 'text-fg' : 'text-secondary')}>
+          <span aria-hidden="true" className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span className="max-w-[64ch] leading-relaxed text-pretty">
+            <Emph text={t} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
