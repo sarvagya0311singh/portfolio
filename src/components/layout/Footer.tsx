@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { profile } from '@/content/profile';
 import { ArrowUp } from '@/components/icons';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
@@ -22,48 +22,45 @@ function LiveClock() {
   }, []);
   const city = profile.location.split(',')[0] ?? profile.location;
   return (
-    <span className="tnum" aria-label={`Local time in ${city}`}>
-      {time || '––:––:––'} {city}
+    <span className="font-mono tnum" aria-label={`Local time in ${city}`}>
+      {time || '––:––:––'} <span className="font-sans text-muted">{city}</span>
     </span>
   );
 }
 
+const footLink =
+  'inline-flex min-h-11 items-center text-secondary underline decoration-transparent decoration-2 underline-offset-[5px] transition-[color,text-decoration-color] duration-200 hover:text-fg hover:decoration-[var(--ball-yellow)]';
+
+/** The black ball: last colour on the table, and the foot of every page. */
 export function Footer() {
   const reduced = usePrefersReducedMotion();
   const year = new Date().getFullYear();
 
-  const toTop = () =>
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  const toTop = () => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
 
   return (
-    <footer
-      data-site-footer
-      className="border-t border-hairline py-12 font-mono text-xs text-muted"
-    >
-      <div className="mx-auto grid max-w-[87.5rem] gap-8 px-[var(--spacing-gutter)] md:grid-cols-3">
-        <div className="space-y-2">
+    <footer data-site-footer className="bg-[var(--hall-deep)] py-12 text-sm text-secondary">
+      <div className="mx-auto grid max-w-[87.5rem] items-start gap-8 px-[var(--spacing-gutter)] md:grid-cols-3">
+        <div className="flex min-h-11 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="ball h-5 w-5"
+            style={{ '--ball': 'var(--ball-black)' } as CSSProperties}
+          />
           <LiveClock />
         </div>
 
-        <div className="space-y-2 md:text-center">
-          <p className="text-secondary">Elsewhere</p>
-          <ul className="space-y-1 md:mx-auto md:inline-block md:text-left">
+        <div className="md:text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Elsewhere</p>
+          <ul className="mt-1 flex flex-wrap gap-x-5 md:justify-center">
             <li>
-              <a
-                href={`mailto:${profile.email}`}
-                className="underline decoration-hairline-strong hover:text-accent"
-              >
+              <a href={`mailto:${profile.email}`} className={footLink}>
                 {profile.email}
               </a>
             </li>
             {profile.socials.map((s) => (
               <li key={s.label}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-hairline-strong hover:text-accent"
-                >
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className={footLink}>
                   {s.label} ↗
                 </a>
               </li>
@@ -71,13 +68,14 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="flex flex-col items-start gap-4 md:items-end">
+        <div className="flex flex-col items-start gap-1 md:items-end">
           <button
             type="button"
             onClick={toTop}
-            className="inline-flex items-center gap-1.5 hover:text-fg"
+            className="group inline-flex min-h-11 items-center gap-2 font-semibold text-fg"
           >
-            <ArrowUp className="text-sm" /> Back to top
+            <ArrowUp className="transition-transform duration-200 ease-[var(--ease-out-quart)] group-hover:-translate-y-0.5" />
+            Back to top
           </button>
           <p className="text-muted">
             © {year} {profile.name} <span aria-hidden="true">☻</span>

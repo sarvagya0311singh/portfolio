@@ -7,6 +7,10 @@ overrule any of these, the relevant file is noted.
 
 ## Aesthetic direction
 
+> **Superseded (Dec 2026):** the site was redesigned around a snooker-hall world (baize, ivory,
+> mahogany rails, colour balls; Big Shoulders Display + Schibsted Grotesk). See `DESIGN.md` for
+> the current system. The notes below describe the original navy/jade build.
+
 Dark-first, typographic, minimal. The work is presented as a **typographic index** — numbered
 rows, big confident titles, mono metadata — not a grid of screenshots. Whitespace and type do the
 work; there is exactly one accent colour and it appears in only a handful of places (links on

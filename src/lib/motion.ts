@@ -1,17 +1,24 @@
 import type { Transition, Variants } from 'motion/react';
 
-/** Motion tokens. Nothing over 600ms; most UI motion 200–350ms. */
+/**
+ * Motion tokens, mirrored from globals.css (--ease-out-expo, --ease-out-quart,
+ * --ease-in-out). UI feedback stays under 300ms; one-time scroll entrances may
+ * run to 700ms because they happen once per visit and never block input.
+ */
 export const duration = {
-  fast: 0.15,
+  fast: 0.16,
   base: 0.25,
-  slow: 0.4,
-  page: 0.5,
+  slow: 0.6,
+  page: 0.32,
 } as const;
 
 export const ease = {
-  standard: [0.2, 0, 0, 1],
-  enter: [0, 0, 0.2, 1],
-  exit: [0.4, 0, 1, 1],
+  /** --ease-out-quart: UI feedback, small entrances. */
+  standard: [0.25, 1, 0.5, 1],
+  /** --ease-out-expo: one-time entrances; fast start, long settle. */
+  enter: [0.16, 1, 0.3, 1],
+  /** --ease-in-out: on-screen movement. */
+  exit: [0.65, 0, 0.35, 1],
 } as const;
 
 /**
@@ -20,7 +27,7 @@ export const ease = {
  * only animates from the hidden state when it actually mounts and observes.
  */
 export const revealVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
@@ -31,16 +38,16 @@ export const revealVariants: Variants = {
 export const staggerParent: Variants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.05, delayChildren: 0.02 },
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
   },
 };
 
 export const staggerChild: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: duration.base, ease: ease.enter },
+    transition: { duration: 0.5, ease: ease.enter },
   },
 };
 
@@ -67,4 +74,34 @@ export const reducedPage = {
   animate: { opacity: 1 },
   exit: { opacity: 0 },
   transition: { duration: 0.12 },
+};
+
+/**
+ * Section heading entrance: the section's colour ball rolls in from the left
+ * and comes to rest as the heading wipes on beside it (clip-path, compositor-
+ * friendly), then the subtitle settles. Plays once per section per visit.
+ */
+export const headingParent: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08 } },
+};
+export const headingBall: Variants = {
+  hidden: { opacity: 0, x: '-1.4em', rotate: -240 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    rotate: 0,
+    transition: { duration: 0.7, ease: ease.enter },
+  },
+};
+export const headingText: Variants = {
+  hidden: { clipPath: 'inset(-0.1em 100% -0.2em 0)' },
+  visible: {
+    clipPath: 'inset(-0.1em 0% -0.2em 0)',
+    transition: { duration: 0.6, ease: ease.enter },
+  },
+};
+export const headingSub: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: ease.enter, delay: 0.1 } },
 };

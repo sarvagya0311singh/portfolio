@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { profile } from '@/content/profile';
 import { Container } from '@/components/primitives/Container';
 import { Button } from '@/components/primitives/Button';
@@ -8,9 +8,17 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 const at = (i: number): CSSProperties => ({ '--i': i }) as CSSProperties;
 
+/**
+ * First viewport: the lamp-lit table. The name is set huge across two lines in
+ * the condensed display face, the rack sits to the right (top band on phones)
+ * and breaks shortly after load. Actions sit bottom-left, in the thumb zone.
+ */
 export function Hero() {
   const reduced = usePrefersReducedMotion();
   const city = profile.location.split(',')[0]?.toUpperCase() ?? '';
+  const [first, ...rest] = profile.name.split(' ');
+  // "Full Stack Engineer × Game Developer": the × is set in the accent colour.
+  const roleParts = profile.role.split('×');
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
@@ -19,84 +27,69 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden py-20"
+      className="ground-baize felt rail-bottom relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      style={{ '--lamp-x': '62%', '--lamp-y': '30%' } as CSSProperties}
       aria-labelledby="hero-heading"
     >
-      {/* Interactive constellation backdrop (skipped under reduced-motion). */}
-      <div className="pointer-events-none absolute inset-0 -z-10 opacity-70">
+      <span aria-hidden="true" className="lamp lamp-on" />
+      <div className="absolute inset-0 -z-[1]">
         <HeroCanvas />
       </div>
-      {/* Vignette so the type stays readable over the canvas. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10"
-        style={{
-          background:
-            'radial-gradient(120% 90% at 20% 40%, transparent 40%, var(--color-canvas) 92%)',
-        }}
-      />
 
-      {/* Left-edge vertical label, jcedrik-style. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-2 top-1/2 hidden -translate-y-1/2 -rotate-90 font-mono text-[0.625rem] uppercase tracking-[0.4em] text-muted md:block"
-      >
-        Portfolio
-      </span>
+      <Container wide className="flex flex-1 flex-col justify-end pb-12 pt-24 md:pb-16 lg:justify-center lg:pt-28">
+        {/* Location stamp: real coordinates, so mono is earned here. */}
+        <p className="hero-item font-mono text-xs text-secondary tnum" style={at(0)}>
+          <span className="text-fg">{profile.coordinates}</span>
+          <span className="mx-2 text-muted" aria-hidden="true">
+            /
+          </span>
+          {city}, India · {profile.timezoneLabel}
+        </p>
 
-      <Container wide>
-        <div>
-          {/* Geographic coordinate stamp — a small technical "location readout". */}
-          <div
-            className="hero-item inline-flex flex-col gap-1 border-l-2 pl-3 font-mono uppercase"
-            style={{
-              ...at(0),
-              borderColor: 'color-mix(in srgb, var(--color-accent) 60%, transparent)',
-            }}
-          >
-            <span className="flex items-center gap-2 text-xs tracking-[0.22em] text-secondary tnum">
-              <span className="text-accent">◆</span>
-              {profile.coordinates}
-            </span>
-            <span className="text-[0.6875rem] tracking-[0.18em] text-muted">
-              {city}, India <span className="text-hairline-strong">·</span> {profile.timezoneLabel}
-            </span>
-          </div>
+        {/* The name is the LCP element, so it is never hidden or animated. */}
+        <h1
+          id="hero-heading"
+          tabIndex={-1}
+          className="display mt-5 text-display leading-[0.84] text-fg outline-none [text-shadow:0_2px_30px_rgb(6_20_14_/_0.35)]"
+        >
+          <span className="block">{first}</span>
+          <span className="block">{rest.join(' ')}</span>
+        </h1>
 
-          {/* Name = the intro and the LCP element; intentionally not animated. */}
-          <h1
-            id="hero-heading"
-            tabIndex={-1}
-            className="mt-5 text-display font-semibold leading-[0.98] tracking-[-0.03em] text-balance outline-none"
-          >
-            {profile.name}
-          </h1>
+        <p
+          className="hero-item mt-6 max-w-[30ch] text-[clamp(1.25rem,1rem+1vw,1.75rem)] font-semibold leading-snug text-fg"
+          style={at(1)}
+        >
+          {roleParts.map((part, i) => (
+            <Fragment key={i}>
+              {i > 0 && (
+                <span className="px-1 font-display text-[1.3em] font-black leading-none text-accent">
+                  ×
+                </span>
+              )}
+              {part.trim()}
+            </Fragment>
+          ))}
+        </p>
 
-          <p
-            className="hero-item mt-5 font-mono text-base uppercase tracking-[0.16em] text-accent sm:text-xl sm:tracking-[0.2em]"
-            style={at(1)}
-          >
-            {profile.role}
-          </p>
-
-          <div className="hero-item mt-8 flex flex-wrap items-center gap-3" style={at(2)}>
-            <Button variant="primary" size="lg" onClick={() => scrollTo('projects')}>
-              See the work
-            </Button>
-            <Button variant="secondary" size="lg" onClick={() => scrollTo('connect')}>
-              Get in touch
-            </Button>
-          </div>
+        <div className="hero-item mt-9 flex flex-wrap items-center gap-3" style={at(2)}>
+          <Button variant="primary" size="lg" onClick={() => scrollTo('projects')}>
+            See the work
+          </Button>
+          <Button variant="secondary" size="lg" onClick={() => scrollTo('connect')}>
+            Get in touch
+          </Button>
         </div>
-      </Container>
 
-      <Container wide>
         <button
           type="button"
           onClick={() => scrollTo('about')}
-          className="mt-16 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-muted transition-colors hover:text-fg"
+          className="hero-item group mt-10 inline-flex min-h-11 w-fit items-center gap-2.5 text-sm font-medium text-secondary transition-colors duration-200 hover:text-fg md:mt-14"
+          style={at(3)}
         >
-          <ArrowDown className={reduced ? 'text-sm' : 'animate-bounce text-sm'} />
+          <span className="grid h-8 w-8 place-items-center rounded-full border border-hairline-strong transition-[border-color,transform] duration-200 ease-[var(--ease-out-quart)] group-hover:border-fg group-hover:translate-y-0.5">
+            <ArrowDown className="text-sm" />
+          </span>
           Scroll down
         </button>
       </Container>

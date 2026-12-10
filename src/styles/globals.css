@@ -1,27 +1,54 @@
 @import 'tailwindcss';
 
 /*
-  Self-hosted fonts, subset to latin + latin-ext, served from stable /fonts/ paths so
-  the latin woff2 can be <link rel=preload>-ed in index.html (arrives before first
-  paint → no late font swap delaying LCP). No Google Fonts network request.
+  ─────────────────────────────────────────────────────────────────────────────
+  THE HALL. A snooker hall at night: a lamp-lit baize table, mahogany rails,
+  cue-ball ivory, and the colour balls potted in order. Each section is
+  painted in one of three grounds (hall, baize, ivory), and the colour-ball
+  sequence (yellow, green, brown, blue, pink, black) marks the sections.
+  ─────────────────────────────────────────────────────────────────────────────
+
+  Fonts are self-hosted from /fonts/ (latin preloaded in index.html), so no
+  third-party request is made.
+    Display: Big Shoulders Display, a condensed scoreboard grotesque.
+    Text:    Schibsted Grotesk, a sturdy newspaper grotesque with a true italic.
+    Data:    JetBrains Mono, used only for dates, counts, coordinates and time.
 */
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Big Shoulders';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('/fonts/inter-latin.woff2') format('woff2-variations');
+  src: url('/fonts/big-shoulders-latin.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Schibsted Grotesk';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('/fonts/inter-latin-ext.woff2') format('woff2-variations');
+  font-weight: 400 900;
+  src: url('/fonts/schibsted-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('/fonts/schibsted-latin-ext.woff2') format('woff2-variations');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF,
     U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('/fonts/schibsted-latin-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'JetBrains Mono Variable';
@@ -32,28 +59,27 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
 
 /*
-  Metric-matched fallback faces. Sized so the local system font occupies exactly the
-  space the web font will, so the swap from fallback → Inter/JetBrains causes no
-  reflow (CLS stays ~0) even though the real font paints a beat later.
+  Metric-matched fallbacks so the swap to the web font barely moves the layout
+  (CLS stays near 0). Big Shoulders is very condensed, so its fallback is a
+  narrow system face, squeezed further with size-adjust.
 */
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial');
-  ascent-override: 90%;
-  descent-override: 22.43%;
+  font-family: 'Big Shoulders Fallback';
+  src: local('Arial Narrow'), local('Helvetica Neue Condensed Bold'), local('Arial');
+  ascent-override: 98%;
+  descent-override: 24%;
   line-gap-override: 0%;
-  size-adjust: 107.12%;
+  size-adjust: 84%;
+}
+@font-face {
+  font-family: 'Schibsted Fallback';
+  src: local('Arial');
+  ascent-override: 97%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 101%;
 }
 @font-face {
   font-family: 'JetBrains Mono Fallback';
@@ -65,31 +91,57 @@
 }
 
 /*
-  Theme tokens — dark only. This portfolio ships a single deep-navy theme (no
-  toggle), so the palette lives directly on :root. Components use the semantic
-  Tailwind utilities mapped in the @theme block below (bg-canvas, text-secondary,
-  border-hairline) — never raw hex.
+  Palette primitives. The semantic roles (--canvas, --fg …) are remapped per
+  ground by .ground-hall / .ground-baize / .ground-ivory, and every Tailwind
+  colour utility reads them live (@theme inline), so a component inherits its
+  section's ground automatically.
 */
 :root {
-  --canvas: #0a0f2c;
-  --surface: #10173a;
-  --elevated: #1b2352;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.16);
-  --fg: #f4f6ff;
-  --secondary: #aeb4da;
-  --muted: #8189b8;
-  --accent: #4ade9b;
-  --accent-fg: #04120b;
-  --success: #4ade9b;
-  --warn: #e8b44a;
-  --error: #f87171;
-  --info: #7dd3fc;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+  /* hall: the dark room around the table */
+  --hall: #0b1310;
+  --hall-raised: #121e19;
+  --hall-deep: #060a08;
+  /* baize: the cloth, lit from above */
+  --baize: #11533a;
+  --baize-deep: #0b3d2a;
+  --baize-lit: #1a6f4d;
+  /* wood and ivory */
+  --rail: #3b1e12;
+  --rail-light: #6a3a22;
+  --ivory: #f4edda;
+  --ivory-deep: #e8dec4;
+  /* the colour balls, potted in order */
+  --ball-red: #c8323b;
+  --ball-yellow: #f3c13a;
+  --ball-green: #2f9e5f;
+  --ball-brown: #8a5432;
+  --ball-blue: #2f68cf;
+  --ball-pink: #ec8db0;
+  --ball-black: #141414;
+
+  /* default ground = hall */
+  --canvas: var(--hall);
+  --surface: var(--hall-raised);
+  --elevated: #1a2a23;
+  --hairline: rgba(244, 237, 218, 0.11);
+  --hairline-strong: rgba(244, 237, 218, 0.22);
+  --fg: var(--ivory);
+  --secondary: #c3cbbb;
+  --muted: #8fa396;
+  --accent: var(--ball-yellow);
+  --accent-fg: #1a1405;
+  --success: #57c486;
+  --warn: var(--ball-yellow);
+  --error: #ff7b7b;
+  --info: #7fb0ff;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   color-scheme: dark;
 }
 
-@theme {
+@theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
@@ -105,42 +157,113 @@
   --color-error: var(--error);
   --color-info: var(--info);
 
-  --font-sans:
-    'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:
-    'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, 'SF Mono', 'Cascadia Code',
-    'Fira Code', Menlo, Consolas, monospace;
-
-  --spacing-gutter: clamp(1.5rem, 5vw, 4rem);
-  --breakpoint-xs: 22.5rem;
-  /* Extra-wide screens: lets the Projects details column reach its full width. */
-  --breakpoint-wide: 118.75rem;
-
-  --text-display: clamp(2.75rem, 1.5rem + 6.2vw, 6.5rem);
-  --text-display--line-height: 1.02;
-  --text-h1: clamp(2.25rem, 1.4rem + 4vw, 4rem);
-  --text-h1--line-height: 1.06;
-  --text-h2: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
-  --text-h2--line-height: 1.1;
-  --text-h3: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
-  --text-h3--line-height: 1.2;
-  --text-lead: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
-  --text-lead--line-height: 1.5;
-
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --color-hall: var(--hall);
+  --color-baize: var(--baize);
+  --color-rail: var(--rail);
+  --color-ivory: var(--ivory);
+  --color-ball-red: var(--ball-red);
+  --color-ball-yellow: var(--ball-yellow);
+  --color-ball-green: var(--ball-green);
+  --color-ball-brown: var(--ball-brown);
+  --color-ball-blue: var(--ball-blue);
+  --color-ball-pink: var(--ball-pink);
+  --color-ball-black: var(--ball-black);
 }
 
+@theme {
+  --font-sans:
+    'Schibsted Grotesk', 'Schibsted Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-display:
+    'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, 'SF Mono', 'Cascadia Code',
+    Menlo, Consolas, monospace;
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 4rem);
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-wide: 118.75rem;
+
+  /* Type roles. Display sizes are for the condensed face, which sets ~45% narrower. */
+  --text-display: clamp(4.25rem, 1.6rem + 13.5vw, 13rem);
+  --text-display--line-height: 0.84;
+  --text-section: clamp(3.25rem, 1.6rem + 7vw, 8rem);
+  --text-section--line-height: 0.86;
+  --text-h1: clamp(3rem, 1.8rem + 5vw, 6rem);
+  --text-h1--line-height: 0.9;
+  --text-h2: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --text-h2--line-height: 0.92;
+  --text-h3: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-h3--line-height: 1;
+  --text-lead: clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);
+  --text-lead--line-height: 1.45;
+
+  --ease-standard: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+/* ── Grounds ─────────────────────────────────────────────────────────────── */
 @layer base {
+  .ground-hall {
+    --canvas: var(--hall);
+    --surface: var(--hall-raised);
+    --elevated: #1a2a23;
+    --hairline: rgba(244, 237, 218, 0.11);
+    --hairline-strong: rgba(244, 237, 218, 0.22);
+    --fg: var(--ivory);
+    --secondary: #c3cbbb;
+    --muted: #8fa396;
+    --accent: var(--ball-yellow);
+    --accent-fg: #1a1405;
+    background-color: var(--canvas);
+    color: var(--fg);
+  }
+
+  .ground-baize {
+    --canvas: var(--baize);
+    --surface: var(--baize-deep);
+    --elevated: #0e472f;
+    --hairline: rgba(244, 237, 218, 0.16);
+    --hairline-strong: rgba(244, 237, 218, 0.3);
+    --fg: var(--ivory);
+    --secondary: #e6eadb;
+    --muted: #dae3d4;
+    --accent: var(--ball-yellow);
+    --accent-fg: #1a1405;
+    --info: #b9d1ff;
+    --success: #9be3b6;
+    background-color: var(--canvas);
+    color: var(--fg);
+  }
+
+  .ground-ivory {
+    --canvas: var(--ivory);
+    --surface: var(--ivory-deep);
+    --elevated: #ddd2b4;
+    --hairline: rgba(20, 30, 24, 0.14);
+    --hairline-strong: rgba(20, 30, 24, 0.3);
+    --fg: #0f1a14;
+    --secondary: #33443a;
+    --muted: #55655a;
+    --accent: #a8222b;
+    --accent-fg: #fff7ec;
+    --success: #1b7a45;
+    --warn: #8a5a00;
+    --info: #1f4fae;
+    color-scheme: light;
+    background-color: var(--canvas);
+    color: var(--fg);
+  }
+
   * {
-    border-color: var(--color-hairline);
+    border-color: var(--hairline);
   }
 
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    background-color: var(--hall);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -150,11 +273,10 @@
   }
 
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-fg);
+    background-color: var(--hall);
+    color: var(--fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    font-variant-numeric: tabular-nums;
+    font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -163,11 +285,17 @@
   }
 
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
   h3,
   h4 {
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   p {
@@ -175,17 +303,21 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
-    color: var(--color-fg);
+    background-color: var(--ball-yellow);
+    color: #1a1405;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
-  /* Small offset so a jumped-to anchor isn't flush against the very top. */
   [id] {
     scroll-margin-top: 1.5rem;
   }
@@ -194,16 +326,20 @@
     width: 10px;
     height: 10px;
   }
+  ::-webkit-scrollbar-track {
+    background: var(--hall-deep);
+  }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-hairline-strong);
+    background: var(--rail-light);
     border-radius: 8px;
-    border: 2px solid var(--color-canvas);
+    border: 2px solid var(--hall-deep);
   }
 }
 
 @layer utilities {
   .font-mono {
     font-feature-settings: normal;
+    letter-spacing: 0;
   }
 
   .tnum {
@@ -214,7 +350,6 @@
     max-width: 68ch;
   }
 
-  /* Visually-hidden but available to assistive tech. */
   .sr-only {
     position: absolute;
     width: 1px;
@@ -231,129 +366,239 @@
     hanging-punctuation: first last;
   }
 
-  /*
-    Hero entrance as pure CSS so it plays on first paint — no wait for JS/hydration,
-    no flash of SSR-painted content, and no LCP penalty (the headline itself is never
-    animated). Works with JS disabled; reduced-motion shows everything instantly.
-  */
-  @keyframes heroIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  /* Display headings: the condensed scoreboard face, set tight and upright. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
   }
-  .hero-item {
-    opacity: 0;
-    /* Opacity-only: a transform here would risk being miscounted as layout shift. */
-    animation: heroIn 0.5s var(--ease-enter) both;
-    animation-delay: calc(var(--i, 0) * 80ms + 40ms);
-  }
+}
 
-  /*
-    Page cross-fade, replayed each route change via a pathname key on <main>. Starts
-    near-opaque so it never delays LCP or hides prerendered content, and it never
-    removes <main> from the tree (unlike AnimatePresence), so layout stays stable.
-  */
-  @keyframes pageEnter {
-    from {
-      opacity: 0.5;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  .page-enter {
-    animation: pageEnter 0.3s var(--ease-enter) both;
-  }
+/* ── World objects ───────────────────────────────────────────────────────── */
 
-  /*
-    Glittery heading: white text with a jade highlight band sweeping across on a
-    slow loop. Falls back to solid text under reduced-motion. Uses background-clip
-    so the shimmer rides the glyphs themselves.
-  */
-  @keyframes shimmerSweep {
-    to {
-      background-position: -200% center;
-    }
-  }
-  .shimmer-text {
-    /* Green → cyan glint → green. No white; a brighter aqua band rides across the
-       jade base for a glittery sweep. */
-    background-image: linear-gradient(
-      100deg,
-      var(--color-accent) 34%,
-      #67e8f9 50%,
-      var(--color-accent) 66%
+/*
+  Felt: a faint fibre grain (inline SVG turbulence, tiled, ~1KB) plus the pool
+  of light from the lamp hanging over the table. Paint only; no layout cost.
+*/
+.felt {
+  background-color: var(--baize-deep);
+}
+.lamp {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(
+    ellipse 75% 65% at var(--lamp-x, 50%) var(--lamp-y, 20%),
+    color-mix(in srgb, var(--baize-lit) 90%, #fff2c4) 0%,
+    var(--baize-lit) 26%,
+    var(--baize) 58%,
+    var(--baize-deep) 100%
+  );
+}
+.felt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+  Rail: the mahogany cushion rail that edges every table, with a thin lit
+  edge where the lamp catches the wood.
+*/
+.rail-top,
+.rail-bottom {
+  position: relative;
+}
+.rail-top::after,
+.rail-bottom::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 14px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--rail-light) 0,
+      var(--rail) 3px,
+      var(--rail) 10px,
+      #24110a 14px
     );
-    background-size: 220% auto;
-    background-position: 100% center;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    animation: shimmerSweep 3s linear infinite;
-  }
+}
+.rail-top::after {
+  top: 0;
+}
+.rail-bottom::after {
+  bottom: 0;
+  transform: scaleY(-1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .shimmer-text {
-    animation: none;
-    background: none;
-    color: var(--color-accent);
-    -webkit-text-fill-color: var(--color-accent);
-  }
+/*
+  A colour ball: lit from the lamp above-left, with a specular highlight and
+  a darker underside. Size with width/height; colour with --ball.
+*/
+.ball {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85) 0 7%, transparent 13%),
+    radial-gradient(
+      circle at 40% 34%,
+      color-mix(in srgb, var(--ball, var(--ball-red)) 72%, #fff) 0%,
+      var(--ball, var(--ball-red)) 42%,
+      color-mix(in srgb, var(--ball, var(--ball-red)) 55%, #000) 100%
+    );
+  box-shadow: 0 0.12em 0.25em -0.04em rgba(0, 0, 0, 0.55);
+}
+.ball--hollow {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ball, var(--ball-red)) 75%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-item {
-    animation: none;
+/*
+  Hero entrance (pure CSS, plays on first paint, no hydration wait). The name
+  itself (the LCP element) is never hidden.
+*/
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
     opacity: 1;
     transform: none;
   }
 }
+.hero-item {
+  animation: heroRise 0.6s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
 
-/*
-  Journey timeline active states. Toggled on scroll (JourneyTimeline) as the
-  gradient fill passes each node — the card border lights, the diamond fills, and
-  the connector colours. Plain rules (outside @layer) so they win over utilities.
-*/
+/* The lamp warming up over the table on load. */
+@keyframes lampOn {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.lamp-on {
+  animation: lampOn 1.1s var(--ease-out-quart) both;
+}
+
+/* Route change: a short settle, never fully transparent (LCP-safe). */
+@keyframes pageEnter {
+  from {
+    opacity: 0.6;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: pageEnter 0.32s var(--ease-out-quart) both;
+}
+
+/* Journey nodes and cards light up as the scroll fill reaches them. */
 .journey-card {
   transition:
-    border-color 0.35s var(--ease-standard),
-    box-shadow 0.35s var(--ease-standard);
+    border-color 0.4s var(--ease-out-quart),
+    background-color 0.4s var(--ease-out-quart);
 }
 .journey-card.is-active {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent), var(--shadow);
+  border-color: color-mix(in srgb, var(--kind, var(--ball-yellow)) 65%, transparent);
+  background-color: color-mix(in srgb, var(--kind, var(--ball-yellow)) 7%, var(--surface));
 }
-.jn-diamond {
-  background-color: var(--color-hairline-strong);
-  border-color: var(--color-canvas);
+.jn-ball {
+  filter: grayscale(1) brightness(0.55);
+  transform: scale(0.82);
   transition:
-    background-color 0.35s var(--ease-standard),
-    box-shadow 0.35s var(--ease-standard);
+    filter 0.4s var(--ease-out-quart),
+    transform 0.5s var(--ease-out-expo);
 }
-.journey-node.is-active .jn-diamond {
-  background-color: var(--color-accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 55%, transparent);
+.journey-node.is-active .jn-ball {
+  filter: none;
+  transform: scale(1);
 }
 .jn-connector {
-  background-color: var(--color-hairline-strong);
-  transition: background-color 0.35s var(--ease-standard);
+  background-color: var(--hairline-strong);
+  transition: background-color 0.4s var(--ease-out-quart);
 }
 .journey-node.is-active .jn-connector {
-  background-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--kind, var(--ball-yellow)) 70%, transparent);
 }
 
+/*
+  Reduced motion: keep state changes (colour, opacity) but drop travel. The
+  hero and page entrances become a short fade; nothing loops.
+*/
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .hero-item {
+    animation-name: lampOn;
+    animation-duration: 0.2s;
+    animation-delay: 0s;
   }
+  .page-enter {
+    animation: none;
+  }
+  .jn-ball {
+    transform: none;
+    transition: filter 0.2s linear;
+  }
+}
+
+/* The Skills table: a mahogany rail around the cloth, with six pockets. */
+.skills-table {
+  background:
+    linear-gradient(180deg, var(--rail-light) 0, var(--rail) 18%, var(--rail) 82%, #24110a 100%);
+  box-shadow:
+    0 30px 60px -30px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 220 190 / 0.18);
+}
+.skills-pocket {
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  margin: 3px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 40%, #000 55%, #1d0d07 100%);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+/*
+  Project cover: on a fine pointer the print lifts off the scorecard and the
+  screenshot pushes in slightly, saying "this opens". Touch never sees it.
+*/
+.project-cover {
+  transition: transform 0.3s var(--ease-out-quart);
+}
+.project-cover img {
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    opacity 0.5s var(--ease-out-quart);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-cover:hover {
+    transform: translateY(-4px);
+  }
+  .project-cover:hover img {
+    transform: scale(1.03);
+  }
+}
+.project-cover:active {
+  transform: translateY(-1px) scale(0.995);
+  transition-duration: 0.16s;
 }

@@ -11,7 +11,7 @@ export default function NotFound() {
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted">Error 404</p>
         <h1
           tabIndex={-1}
-          className="mt-6 text-display font-semibold tracking-[-0.03em] outline-none"
+          className="display mt-6 max-w-[14ch] text-h1 outline-none"
         >
           This route returns undefined.
         </h1>

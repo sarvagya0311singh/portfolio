@@ -1,0 +1,64 @@
+# DESIGN
+
+**World: the hall.** A snooker hall at night, with one lamp-lit table played one shot at a
+time. The bio says it ("snooker taught me to slow down and focus on one shot at a time"), and it
+gives a game developer a page that behaves like a game without turning into an arcade costume.
+
+## Grounds
+
+Every section is painted in one ground (`Section` prop `ground`). Ground classes remap the
+semantic tokens, so components only use `bg-canvas`, `text-fg`, `text-secondary`, and so on.
+
+| Ground | Class | Canvas | Text / secondary / muted | Accent | Used for |
+|---|---|---|---|---|---|
+| Hall | `.ground-hall` (default) | `#0b1310` | `#f4edda` / `#c3cbbb` / `#8fa396` | yellow `#f3c13a` | About, Journey, Skills, case study, 404 |
+| Baize | `.ground-baize` + `.felt` + `.lamp` | `#11533a`, lit to `#1a6f4d` | `#f4edda` / `#e6eadb` / `#dae3d4` | yellow | Hero, Connect, Skills table cloth |
+| Ivory | `.ground-ivory` | `#f4edda` | `#0f1a14` / `#33443a` / `#55655a` | red `#a8222b` | Projects (the one light region) |
+
+Contrast is measured against the brightest point of the lamp pool. Every text role passes 4.5:1.
+
+**Colour balls** (`--ball-*`) are the categorical palette and the section markers, in potting
+order: About is yellow, Journey green, Projects brown, Skills blue, Connect pink, and the footer
+black. Journey kinds: education blue, work red, certification pink.
+
+**Rails:** `.rail-top` / `.rail-bottom` (mahogany `#3b1e12`, lit edge `#6a3a22`) edge every baize
+region; `.skills-table` is the full rail with six pockets.
+
+## Type
+
+| Role | Face | Setting |
+|---|---|---|
+| Display (`h1`, `h2`, `.display`) | Big Shoulders Display 800 | uppercase, line-height 0.84–0.9, `text-display` (≤13rem), `text-section` (≤8rem), `text-h1`, `text-h2`, `text-h3` |
+| Text | Schibsted Grotesk 400–700 | 17px body, 1.6–1.7 leading, measure ≤ 62ch; italic for section subtitles |
+| Labels | Schibsted 700 | 12px uppercase, 0.1–0.14em tracking |
+| Data | JetBrains Mono | dates, durations, counts, coordinates, clock only |
+
+All faces are self-hosted from `/public/fonts`, with the latin subsets preloaded and
+metric-matched fallbacks.
+
+## Components
+
+- **Button**: pill. Primary is `bg-fg text-canvas` (ivory on baize, ink on ivory) and turns
+  yellow on hover. Secondary is a 2px outline. Press is `scale(0.97)` over 160ms.
+- **Section heading**: colour ball + display label, with an italic subtitle.
+- **Rows** (Connect): a display label + detail + a 44px circular icon button, with 2px dividers.
+- **Section nav**: colour balls. A rail on the right at xl and up; below that, a bottom bar that
+  hides while you scroll down.
+
+## Motion
+
+Tokens: `--ease-out-expo` (0.16, 1, 0.3, 1) for one-time entrances, `--ease-out-quart`
+(0.25, 1, 0.5, 1) for UI, and `--ease-in-out` for on-screen movement. These are mirrored in
+`src/lib/motion.ts`.
+
+| Moment | Motion |
+|---|---|
+| Hero load | The lamp warms (1.1s opacity). Items rise 14px over 600ms with a 60ms stagger. The name never animates (it's the LCP element). |
+| The break (signature) | 650ms after load the cue ball breaks the rack (canvas physics). The pointer acts as a cue afterwards. Idle costs nothing. |
+| Section heading | The ball rolls in (700ms, −240°) and the heading wipes on (clip-path, 600ms). Once per section. |
+| Scroll reveals | `useEntrance` arms only elements that are below the fold after hydration. 24px / 600ms, children staggered 70ms. |
+| Skills | Physics starts only once the table is 35% in view, so the drop is seen. |
+| Hover / press | 200ms colour; 160ms press scale. Hover motion is gated to fine pointers. |
+
+Reduced motion keeps opacity changes only. Canvases draw a still rack, and physics falls back to
+a static grid.

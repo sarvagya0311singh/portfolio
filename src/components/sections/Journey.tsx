@@ -9,21 +9,18 @@ export function Journey() {
       id="journey"
       index="02"
       label="My Journey"
-      title={
-        <span className="font-serif text-[1.15em] italic tracking-normal">
-          How I got here — and where it&apos;s still going.
-        </span>
-      }
+      ball="green"
+      title="How I got here — and where it's still going."
     >
       <JourneyTimeline />
 
-      {/* Closing statement — highlighted box, centered, outside the timeline. */}
+      {/* Closing statement: set as a pull quote, not a boxed card. */}
       <Reveal>
-        <div className="relative mx-auto mt-16 max-w-2xl overflow-hidden rounded-2xl border border-hairline bg-surface/60 p-6 text-center shadow-[var(--shadow)] md:mt-20 md:p-8">
-          <p className="mx-auto max-w-[60ch] text-lead leading-relaxed text-secondary text-pretty">
+        <blockquote className="mx-auto mt-20 max-w-3xl border-t border-hairline pt-10 md:mt-28">
+          <p className="text-[clamp(1.25rem,1.05rem+0.9vw,1.875rem)] font-medium leading-[1.4] text-fg text-pretty">
             {journeyIntro}
           </p>
-        </div>
+        </blockquote>
       </Reveal>
     </Section>
   );

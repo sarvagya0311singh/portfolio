@@ -173,9 +173,9 @@ export function GitHubActivity() {
 
 const LEVEL_BG: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: 'bg-elevated',
-  1: 'bg-[color-mix(in_srgb,var(--color-accent)_30%,var(--color-elevated))]',
-  2: 'bg-[color-mix(in_srgb,var(--color-accent)_55%,var(--color-elevated))]',
-  3: 'bg-[color-mix(in_srgb,var(--color-accent)_80%,var(--color-elevated))]',
+  1: 'bg-[color-mix(in_srgb,var(--accent)_30%,var(--elevated))]',
+  2: 'bg-[color-mix(in_srgb,var(--accent)_55%,var(--elevated))]',
+  3: 'bg-[color-mix(in_srgb,var(--accent)_80%,var(--elevated))]',
   4: 'bg-accent',
 };
 

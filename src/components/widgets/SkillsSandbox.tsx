@@ -29,6 +29,14 @@ const CHIPS: Chip[] = skills.flatMap((g) =>
 );
 
 type Filter = 'ALL' | Macro;
+const POCKETS = [
+  'left-0 top-0',
+  'right-0 top-0',
+  'left-0 bottom-0',
+  'right-0 bottom-0',
+  'left-1/2 top-0 -translate-x-1/2',
+  'left-1/2 bottom-0 -translate-x-1/2',
+];
 const FILTERS: Filter[] = ['ALL', 'DEV', 'BACKEND', 'CLOUD', 'TOOLS'];
 
 // Fixed physics height. Used for BOTH the container and the floor so the chips
@@ -141,15 +149,35 @@ export function SkillsSandbox() {
         container.addEventListener('dblclick', onDbl);
 
         const runner = Runner.create();
-        Runner.run(runner, engine);
-        Events.on(engine, 'afterUpdate', () => {
+        const paint = () => {
           for (const { body, el, w, h } of bodies) {
             el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
           }
-        });
+        };
+        Events.on(engine, 'afterUpdate', paint);
+        paint();
+
+        // Hold the rack until the table is actually on screen, so the drop is
+        // seen rather than spent off-screen; pause again when it scrolls away.
+        let running = false;
+        const io = new IntersectionObserver(
+          (entries) => {
+            const on = entries[0]?.isIntersecting ?? false;
+            if (on && !running) {
+              Runner.run(runner, engine);
+              running = true;
+            } else if (!on && running) {
+              Runner.stop(runner);
+              running = false;
+            }
+          },
+          { threshold: 0.35 }
+        );
+        io.observe(container);
 
         setPhysicsOn(true);
         cleanup = () => {
+          io.disconnect();
           container.removeEventListener('dblclick', onDbl);
           Runner.stop(runner);
           Events.off(engine, 'afterUpdate');
@@ -170,7 +198,7 @@ export function SkillsSandbox() {
   return (
     <div>
       {/* Filters */}
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter skills">
+      <div className="mb-7 flex flex-wrap items-center gap-2" role="group" aria-label="Filter skills">
         {FILTERS.map((f) => (
           <button
             key={f}
@@ -178,29 +206,42 @@ export function SkillsSandbox() {
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
             className={cn(
-              'min-h-[40px] rounded-full border px-3 py-1 font-mono text-xs uppercase tracking-wide transition-colors',
+              'inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold uppercase tracking-[0.08em] [transition:background-color_200ms_ease,border-color_200ms_ease,color_200ms_ease,transform_160ms_var(--ease-out-quart)] active:scale-[0.97]',
               filter === f
-                ? 'border-accent text-accent'
-                : 'border-hairline text-secondary hover:border-hairline-strong hover:text-fg'
+                ? 'border-accent bg-accent text-accent-fg'
+                : 'border-hairline-strong text-fg hover:border-fg'
             )}
           >
             {f}
-            <span className="ml-1.5 text-muted tnum">[{countFor(f)}]</span>
+            <span
+              className={cn(
+                'font-mono text-xs font-normal tnum',
+                filter === f ? 'text-accent-fg/70' : 'text-muted'
+              )}
+            >
+              {countFor(f)}
+            </span>
           </button>
         ))}
         {physicsOn && (
-          <span className="ml-auto hidden items-center self-center font-mono text-[0.6875rem] uppercase tracking-wide text-muted sm:inline-flex">
+          <span className="ml-auto hidden items-center self-center text-sm text-secondary sm:inline-flex">
             Drag · throw · double-click = shockwave
           </span>
         )}
       </div>
 
+      {/* The table: mahogany rail, six pockets, lit baize. Physics runs inside the cloth. */}
+      <div className="skills-table relative rounded-[26px] p-3.5 md:p-4">
+        {POCKETS.map((pos) => (
+          <span key={pos} aria-hidden="true" className={cn('skills-pocket', pos)} />
+        ))}
       <div
         ref={containerRef}
         className={cn(
-          'relative overflow-hidden rounded-2xl border border-hairline bg-elevated/30',
-          physicsOn ? 'h-[440px] touch-none' : 'min-h-[220px] p-5'
+          'ground-baize relative overflow-hidden rounded-[12px]',
+          physicsOn ? 'h-[440px] touch-none' : 'min-h-[220px] p-5 md:p-7'
         )}
+        style={{ background: 'radial-gradient(ellipse 80% 90% at 50% 30%, var(--baize-lit), var(--baize) 60%, var(--baize-deep))' }}
       >
         <ul className={cn('contents', !physicsOn && 'flex flex-wrap gap-2')}>
           {CHIPS.map((chip, i) => (
@@ -213,10 +254,10 @@ export function SkillsSandbox() {
                 tabIndex={-1}
                 aria-hidden={!matches[i]}
                 className={cn(
-                  'select-none whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-sm transition-opacity',
+                  'select-none whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.9375rem] font-semibold transition-opacity duration-300 ease-[var(--ease-out-quart)]',
                   chip.level === 'core'
-                    ? 'border-accent/40 bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-fg'
-                    : 'border-hairline bg-surface text-secondary',
+                    ? 'bg-ivory text-[#0f1a14] shadow-[0_3px_6px_-2px_rgb(0_0_0_/_0.5)]'
+                    : 'border border-[rgb(244_237_218_/_0.28)] bg-[var(--baize-deep)] text-ivory shadow-[0_3px_6px_-2px_rgb(0_0_0_/_0.45)]',
                   physicsOn && 'cursor-grab active:cursor-grabbing',
                   matches[i] ? 'opacity-100' : 'opacity-20'
                 )}
@@ -226,6 +267,7 @@ export function SkillsSandbox() {
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </div>
   );

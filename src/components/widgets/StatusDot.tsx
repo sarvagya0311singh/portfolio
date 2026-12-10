@@ -14,7 +14,7 @@ export function StatusDot({ status, className }: { status: ProjectStatus; classN
   return (
     <span className={cn('inline-flex items-center gap-1.5', className)}>
       <span className={cn('h-2 w-2 rounded-full', s.dot)} aria-hidden="true" />
-      <span className="font-mono text-[0.6875rem] uppercase tracking-wide text-muted">
+      <span className="text-xs font-bold uppercase tracking-[0.1em] text-secondary">
         {s.label}
       </span>
     </span>

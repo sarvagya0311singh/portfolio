@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Seo } from '@/components/layout/Seo';
 import { caseStudySeo } from '@/content/seo';
@@ -7,9 +7,9 @@ import { creativeWorkJsonLd } from '@/lib/jsonld';
 import { Container } from '@/components/primitives/Container';
 import { Button } from '@/components/primitives/Button';
 import { StatusDot } from '@/components/widgets/StatusDot';
-import { MonoIndex } from '@/components/sections/Section';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { ArrowRight } from '@/components/icons';
+import { Media } from '@/components/primitives/Media';
 import { cn } from '@/lib/cn';
 import NotFound from './NotFound';
 
@@ -66,9 +66,12 @@ export default function CaseStudy() {
       <Container className="py-16 md:py-24">
         <RouterLink
           to="/#projects"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-secondary transition-colors hover:text-accent"
+          className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-secondary transition-colors duration-200 hover:text-fg"
         >
-          ← Back to projects
+          <span className="transition-transform duration-200 ease-[var(--ease-out-quart)] group-hover:-translate-x-0.5">
+            ←
+          </span>
+          Back to projects
         </RouterLink>
 
         <header className="mt-8 border-b border-hairline pb-10">
@@ -83,20 +86,20 @@ export default function CaseStudy() {
           </div>
           <h1
             tabIndex={-1}
-            className="mt-5 max-w-[16ch] text-h1 font-semibold tracking-[-0.03em] outline-none"
+            className="display mt-5 max-w-[16ch] text-h1 text-fg outline-none"
           >
             {project.title}
           </h1>
-          <p className="mt-4 max-w-[60ch] text-lead text-secondary">{project.tagline}</p>
+          <p className="mt-5 max-w-[56ch] text-lead text-fg text-pretty">{project.tagline}</p>
 
           <dl className="mt-8 grid gap-6 sm:grid-cols-3">
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wide text-muted">Role</dt>
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Role</dt>
               <dd className="mt-1.5 text-sm text-secondary">{project.role}</dd>
             </div>
             {project.caseStudy?.teamSize !== undefined && (
               <div>
-                <dt className="font-mono text-xs uppercase tracking-wide text-muted">Team</dt>
+                <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Team</dt>
                 <dd className="mt-1.5 text-sm text-secondary">
                   {project.caseStudy.teamSize === 1
                     ? 'Solo'
@@ -105,12 +108,12 @@ export default function CaseStudy() {
               </div>
             )}
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wide text-muted">Stack</dt>
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Stack</dt>
               <dd className="mt-1.5 flex flex-wrap gap-1.5">
                 {project.stack.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full border border-hairline px-2 py-0.5 font-mono text-[0.6875rem] text-muted"
+                    className="rounded-full border border-hairline-strong px-2.5 py-0.5 text-xs font-medium text-secondary"
                   >
                     {s}
                   </span>
@@ -123,9 +126,9 @@ export default function CaseStudy() {
             <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
               {project.metrics.map((m) => (
                 <li key={`${m.value}-${m.label}`}>
-                  <div className="text-h3 font-semibold text-accent tnum">{m.value}</div>
-                  <div className="font-mono text-xs text-secondary">{m.label}</div>
-                  {m.note && <div className="font-mono text-[0.6875rem] text-muted">{m.note}</div>}
+                  <div className="display text-[3.5rem] leading-[0.85] text-accent tnum">{m.value}</div>
+                  <div className="mt-1 font-semibold text-fg">{m.label}</div>
+                  {m.note && <div className="text-sm text-secondary">{m.note}</div>}
                 </li>
               ))}
             </ul>
@@ -141,6 +144,18 @@ export default function CaseStudy() {
             </div>
           )}
         </header>
+
+        {project.cover && (
+          <div className="mt-12 rounded-lg bg-[var(--ivory)] p-2 md:p-3">
+            <Media
+              src={project.cover.src}
+              alt={project.cover.alt}
+              aspectRatio="16 / 9"
+              priority
+              className="rounded-[4px]"
+            />
+          </div>
+        )}
 
         {cs ? (
           <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_16rem] lg:gap-16">
@@ -158,7 +173,9 @@ export default function CaseStudy() {
                       <span className="font-mono text-xs text-muted tnum pt-1">
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <p className="max-w-[64ch] leading-relaxed text-fg text-pretty">{a}</p>
+                      <p className="max-w-[64ch] leading-relaxed text-fg text-pretty">
+                        <Emph text={a} />
+                      </p>
                     </li>
                   ))}
                 </ol>
@@ -182,7 +199,7 @@ export default function CaseStudy() {
                 <Block id="cs-challenges" index="05" label="Challenges">
                   <ul className="space-y-6">
                     {cs.challenges.map((c, i) => (
-                      <li key={i} className="rounded-xl border border-hairline bg-surface/40 p-5">
+                      <li key={i} className="rounded-xl border-2 border-hairline p-5 md:p-6">
                         <p className="font-medium text-fg">{c.challenge}</p>
                         <p className="mt-2 flex gap-2 text-secondary">
                           <ArrowRight className="mt-1 shrink-0 text-accent" />
@@ -214,7 +231,7 @@ export default function CaseStudy() {
 
             <nav aria-label="On this page" className="hidden lg:block">
               <div className="sticky top-24 space-y-2">
-                <p className="font-mono text-xs uppercase tracking-wide text-muted">On this page</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">On this page</p>
                 <div className="h-0.5 w-full overflow-hidden rounded bg-hairline">
                   <div
                     className="h-full bg-accent"
@@ -227,7 +244,7 @@ export default function CaseStudy() {
                       <a
                         href={`#${s.id}`}
                         className={cn(
-                          'block py-1 font-mono text-xs transition-colors',
+                          'block py-1 text-sm transition-colors duration-200',
                           active === s.id ? 'text-accent' : 'text-secondary hover:text-fg'
                         )}
                         aria-current={active === s.id ? 'true' : undefined}
@@ -270,7 +287,7 @@ export default function CaseStudy() {
           <nav className="mt-20 border-t border-hairline pt-8">
             <RouterLink
               to="/#projects"
-              className="group inline-flex items-center gap-2 font-mono text-sm text-secondary transition-colors hover:text-accent"
+              className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-secondary transition-colors duration-200 hover:text-fg"
             >
               ← Back to projects
             </RouterLink>
@@ -290,18 +307,37 @@ function Block({
   id: string;
   index: string;
   label: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-24">
-      <div className="mb-5">
-        <MonoIndex index={index} label={label} />
-      </div>
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24">
+      <h2 id={`${id}-h`} className="mb-5 flex items-baseline gap-3 font-sans">
+        <span className="font-mono text-xs font-normal text-muted tnum">{index}</span>{' '}
+        <span className="display text-h3 text-fg">{label}</span>
+      </h2>
       {children}
     </section>
   );
 }
 
-function Prose({ children }: { children: React.ReactNode }) {
-  return <p className="max-w-[64ch] text-lead leading-relaxed text-secondary text-pretty">{children}</p>;
+function Prose({ children }: { children: ReactNode }) {
+  return (
+    <p className="max-w-[64ch] text-lead leading-relaxed text-secondary text-pretty">
+      {typeof children === 'string' ? <Emph text={children} /> : children}
+    </p>
+  );
+}
+
+/** Renders the content's *single-asterisk* emphasis as <em> instead of literal asterisks. */
+function Emph({ text }: { text: string }): ReactNode {
+  const parts = text.split(/\*([^*]+)\*/g);
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <em key={i} className="font-semibold not-italic text-fg">
+        {part}
+      </em>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    )
+  );
 }

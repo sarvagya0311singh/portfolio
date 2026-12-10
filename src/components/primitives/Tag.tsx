@@ -18,7 +18,7 @@ export function Tag({ children, className, tone = 'default', size = 'sm' }: TagP
         tone === 'default' && 'border-hairline text-secondary',
         tone === 'muted' && 'border-transparent bg-elevated text-muted',
         tone === 'accent' && 'border-transparent text-accent',
-        tone === 'accent' && 'bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)]',
+        tone === 'accent' && 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]',
         className
       )}
     >

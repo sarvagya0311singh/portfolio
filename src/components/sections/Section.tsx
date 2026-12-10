@@ -1,12 +1,42 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+
 import { Container } from '@/components/primitives/Container';
-import { Reveal } from '@/components/primitives/Reveal';
+import { m } from 'motion/react';
+import { useEntrance } from '@/hooks/useEntrance';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import {
+  headingBall,
+  headingParent,
+  headingSub,
+  headingText,
+  reducedReveal,
+} from '@/lib/motion';
 import { cn } from '@/lib/cn';
+
+export type Ground = 'hall' | 'baize' | 'ivory';
+
+/**
+ * Colour balls in potting order. Sections take them in sequence, so the order
+ * of the page reads like clearing the colours: yellow, green, brown, blue, pink.
+ */
+export const BALL = {
+  yellow: 'var(--ball-yellow)',
+  green: 'var(--ball-green)',
+  brown: 'var(--ball-brown)',
+  blue: 'var(--ball-blue)',
+  pink: 'var(--ball-pink)',
+  black: 'var(--ball-black)',
+  red: 'var(--ball-red)',
+} as const;
+export type BallName = keyof typeof BALL;
 
 interface SectionProps {
   id: string;
-  index: string;
+  /** Kept for API compatibility; the potting order now carries the sequence. */
+  index?: string;
   label: string;
+  ball?: BallName;
+  ground?: Ground;
   title?: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
@@ -14,18 +44,17 @@ interface SectionProps {
   /** Extra classes for the content column (e.g. a responsive max-width), overriding `wide`. */
   contentClassName?: string;
   className?: string;
-  as?: 'section';
 }
 
 /**
- * The site's rhythmic unit: a mono index label ("01 — WORK") over a hairline rule,
- * an optional heading and intro, then content. Every section has a stable id for
- * deep links, and scroll-margin (set globally) keeps the header off the anchor.
+ * The page's rhythmic unit. A section is painted in one ground (hall, baize or
+ * ivory) and opens with its colour ball beside a condensed display heading.
  */
 export function Section({
   id,
-  index,
   label,
+  ball = 'yellow',
+  ground = 'hall',
   title,
   intro,
   children,
@@ -36,44 +65,24 @@ export function Section({
   return (
     <section
       id={id}
-      className={cn('mt-8 flex min-h-[100svh] flex-col justify-start pb-8 pt-0', className)}
+      aria-labelledby={`${id}-heading`}
+      className={cn(
+        `ground-${ground} relative isolate py-24 md:py-36`,
+        ground === 'baize' && 'felt rail-top rail-bottom',
+        className
+      )}
+      style={{ '--section-ball': BALL[ball] } as CSSProperties}
     >
-      {/* The heading always sits in the standard column so every section's title
-          starts on the same left edge — even when the content below runs `wide`. */}
+      {ground === 'baize' && <span aria-hidden="true" className="lamp" />}
       <Container>
-        <Reveal>
-          <div className="relative mb-10 border-t border-hairline pt-5 md:mb-16">
-            {/* Big translucent section numeral, a designed heading flourish. */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-4 select-none font-mono text-[clamp(3.5rem,8vw,7rem)] font-bold leading-none tracking-tighter tnum"
-              style={{ color: 'color-mix(in srgb, var(--color-fg) 6%, transparent)' }}
-            >
-              {index}
-            </span>
-
-            {/* Section name = the big, glittery heading. The section number shows only
-                once, as the large ghost numeral above-right. */}
-            {/* pb + looser line-height so descenders (j, y, g) aren't clipped by
-                the background-clip:text box. */}
-            <h2 className="shimmer-text relative pb-[0.18em] text-[clamp(2.5rem,6vw,5rem)] font-bold leading-[1.08] tracking-[-0.03em]">
-              {label}
-            </h2>
-
-            {title && (
-              <p className="relative mt-4 max-w-[62ch] text-lead text-secondary text-pretty">
-                {title}
-              </p>
-            )}
-            {intro && (
-              <div className="relative mt-3 max-w-[62ch] text-secondary text-pretty">{intro}</div>
-            )}
-          </div>
-        </Reveal>
+        <SectionHeading
+          id={id}
+          label={label}
+          ball={BALL[ball]}
+          title={title}
+          intro={intro}
+        />
       </Container>
-      {/* Content column: `wide` widens only the body, not the heading above.
-          `contentMaxWidth` overrides it for sections that need extra room (e.g.
-          Projects, so the image/text keep their size while sitting farther apart). */}
       {contentClassName ? (
         <div className={cn('mx-auto w-full px-[var(--spacing-gutter)]', contentClassName)}>
           {children}
@@ -85,12 +94,77 @@ export function Section({
   );
 }
 
-/** The "01 — WORK" micro-label on its own, for case-study sub-headings. */
+/**
+ * The section's opening: colour ball + display heading (+ subtitle/intro).
+ * Additive (see useEntrance): prerendered HTML is always visible, and only
+ * headings still below the fold are armed for the entrance. Reduced motion gets a short opacity fade, no travel or wipe.
+ */
+function SectionHeading({
+  id,
+  label,
+  ball,
+  title,
+  intro,
+}: {
+  id: string;
+  label: string;
+  ball: string;
+  title?: ReactNode;
+  intro?: ReactNode;
+}) {
+  const reduced = usePrefersReducedMotion();
+  const { ref, controls } = useEntrance<HTMLElement>('0px 0px -15% 0px');
+  const v = (variants: typeof headingBall) => (reduced ? reducedReveal : variants);
+
+  return (
+    <m.header
+      ref={ref}
+      className="mb-12 md:mb-20"
+      variants={headingParent}
+      initial={false}
+      animate={controls}
+    >
+      <div className="flex items-center gap-[0.28em] text-section">
+        <m.span
+          aria-hidden="true"
+          variants={v(headingBall)}
+          className="ball relative -top-[0.04em] h-[0.5em] w-[0.5em]"
+          style={{ '--ball': ball } as CSSProperties}
+        />
+        <m.h2
+          id={`${id}-heading`}
+          variants={v(headingText)}
+          className="display text-section leading-[0.86] text-fg"
+        >
+          {label}
+        </m.h2>
+      </div>
+
+      {title && (
+        <m.p
+          variants={v(headingSub)}
+          className="mt-5 max-w-[34ch] text-lead font-medium italic text-secondary md:mt-7"
+        >
+          {title}
+        </m.p>
+      )}
+      {intro && (
+        <m.div variants={v(headingSub)} className="mt-4 max-w-[62ch] text-secondary text-pretty">
+          {intro}
+        </m.div>
+      )}
+    </m.header>
+  );
+}
+
+/** A small label for case-study sub-headings: index in mono, label in text face. */
 export function MonoIndex({ index, label }: { index: string; label: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted tnum">{index}</span>
-      <span className="font-mono text-xs uppercase tracking-[0.14em] text-secondary">{label}</span>
+    <div className="flex items-baseline gap-3">
+      <span className="font-mono text-xs text-muted tnum">{index}</span>
+      <span className="text-sm font-semibold uppercase tracking-[0.12em] text-secondary">
+        {label}
+      </span>
     </div>
   );
 }

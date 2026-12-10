@@ -38,7 +38,7 @@ export function Skills({ index = '05' }: { index?: string } = {}) {
                         item.level === 'core'
                           ? 'border-accent bg-accent'
                           : item.level === 'working'
-                            ? 'border-accent bg-[color-mix(in_srgb,var(--color-accent)_40%,transparent)]'
+                            ? 'border-accent bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]'
                             : 'border-hairline-strong bg-transparent'
                       )}
                     />

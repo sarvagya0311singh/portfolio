@@ -10,23 +10,22 @@ import type { Project } from '@/types/content';
 
 const featured = projects.filter((p) => p.featured);
 
+/**
+ * Projects sit on the ivory ground, like a scorecard laid on the table edge:
+ * the one light region in the page, so the work is the brightest thing in it.
+ */
 export function Projects() {
   return (
     <Section
       id="projects"
       index="03"
       label="Projects"
-      title={
-        <span className="font-serif text-[1.15em] italic tracking-normal">
-          Selected builds, and the thinking behind them.
-        </span>
-      }
-      // On very wide screens the content column grows by exactly the extra gap so
-      // the image and text keep their size — they just sit farther apart. Above
-      // 1900px it widens further so the details column can reach its full 666px.
-      contentClassName="max-w-[87.5rem] 2xl:max-w-[103.5rem] wide:max-w-[122rem]"
+      ball="brown"
+      ground="ivory"
+      title="Selected builds, and the thinking behind them."
+      contentClassName="max-w-[87.5rem]"
     >
-      <div className="space-y-24 md:space-y-32">
+      <div className="space-y-28 md:space-y-40">
         {featured.map((project, i) => (
           <Reveal key={project.slug}>
             <ProjectCard project={project} n={i + 1} total={featured.length} />
@@ -37,124 +36,109 @@ export function Projects() {
   );
 }
 
-/** Circular "PROJET NN |0T" badge, jcedrik-style. */
-function ProjectBadge({ n, total }: { n: number; total: number }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="relative grid h-24 w-24 shrink-0 place-items-center rounded-full border border-accent/40"
-      style={{
-        background:
-          'radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 68%)',
-      }}
-    >
-      <span className="absolute inset-1.5 rounded-full ring-1 ring-inset ring-accent/15" />
-      <span className="text-center leading-none">
-        <span className="block font-mono text-[0.5rem] uppercase tracking-[0.28em] text-muted">
-          Projet
-        </span>
-        <span className="mt-1.5 block font-mono text-2xl font-bold text-fg tnum">
-          {String(n).padStart(2, '0')}
-        </span>
-        <span className="mt-0.5 block font-mono text-[0.5rem] text-muted tnum">
-          |{String(total).padStart(2, '0')}
-        </span>
-      </span>
-    </div>
-  );
-}
-
 function ProjectCard({ project, n, total }: { project: Project; n: number; total: number }) {
   const challenge = project.caseStudy?.challenges[0]?.challenge;
   const topMetric = project.metrics[0];
   const liveLink = project.links.find((l) => l.kind === 'live');
+  const href = `/work/${project.slug}`;
 
   return (
-    <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-24 xl:gap-32 2xl:gap-96 wide:grid-cols-[minmax(0,1fr)_666px]">
-      {/* Visual — larger, on the left. Nudged slightly right on wide screens. */}
-      <div className="min-w-0 wide:translate-x-[20px]">
+    <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
+      {/* Visual: the cover opens the case study too, so the biggest thing is clickable. */}
+      <RouterLink
+        to={href}
+        tabIndex={-1}
+        className="project-cover group/cover relative block min-w-0 overflow-hidden rounded-lg bg-[#0f1a14] p-2 shadow-[0_30px_60px_-30px_rgb(15_26_20_/_0.55)] md:p-3"
+      >
         {project.cover ? (
           <Media
             src={project.cover.src}
             alt={project.cover.alt}
             aspectRatio="4 / 3"
-            className="rounded-2xl border border-hairline shadow-[var(--shadow)]"
+            className="rounded-[4px]"
           />
         ) : (
           <ImagePlaceholder label={`IMG://${String(n).padStart(2, '0')}`} aspect="4 / 3" />
         )}
-      </div>
+      </RouterLink>
 
-      {/* Details — on the right. Nudged slightly left on wide screens. */}
-      <div className="min-w-0 wide:-translate-x-[80px]">
-        <div className="flex items-center gap-5">
-          <ProjectBadge n={n} total={total} />
-          <span className="inline-flex items-center rounded-full border border-hairline px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-accent">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="inline-flex items-center gap-2 rounded-full bg-fg px-3 py-1 text-xs font-bold uppercase tracking-[0.1em] text-canvas">
+            <span aria-hidden="true" className="ball h-2.5 w-2.5" />
             {project.category ?? project.kind}
           </span>
+          {total > 1 && (
+            <span className="font-mono text-xs text-muted tnum">
+              {String(n).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </span>
+          )}
         </div>
 
-        <h3 className="mt-6 text-h2 font-semibold leading-[1.05] tracking-[-0.02em]">
-          {project.title}
-        </h3>
+        <h3 className="display mt-6 text-h1 leading-[0.88] text-fg">{project.title}</h3>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="font-mono text-xs text-muted tnum">{project.year}</span>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-mono text-xs text-secondary tnum">{project.year}</span>
           <StatusDot status={project.status} />
         </div>
 
-        <p className="mt-4 max-w-[52ch] text-lead leading-relaxed text-secondary text-pretty">
+        <p className="mt-6 max-w-[48ch] text-lead leading-[1.45] text-fg text-pretty">
           {project.tagline}
         </p>
 
         {challenge && (
-          <div className="mt-5 border-l-2 border-hairline-strong pl-4">
-            <p className="max-w-[52ch] text-sm leading-relaxed text-muted">
-              <span className="font-mono uppercase tracking-wide text-fg">Challenge:</span>{' '}
+          <div className="mt-7">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Challenge</p>
+            <p className="mt-2 max-w-[52ch] text-[0.9375rem] leading-relaxed text-secondary">
               {challenge}
             </p>
           </div>
         )}
 
         {topMetric && (
-          <p className="mt-5 font-mono text-sm">
-            <span className="text-accent">{topMetric.value}</span>{' '}
-            <span className="text-secondary">{topMetric.label}</span>
+          <p className="mt-8 flex items-baseline gap-3 border-y border-hairline-strong py-4">
+            <span className="display text-[3.5rem] leading-[0.8] text-fg tnum">
+              {topMetric.value}
+            </span>
+            <span className="text-base font-semibold text-secondary">{topMetric.label}</span>
           </p>
         )}
 
-        <div className="mt-5 flex flex-wrap gap-1.5">
+        <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
           {project.stack.slice(0, 5).map((s) => (
-            <span
+            <li
               key={s}
-              className="rounded-full border border-hairline px-2 py-0.5 font-mono text-[0.6875rem] text-muted"
+              className="rounded-full border border-hairline-strong px-2.5 py-1 text-xs font-medium text-secondary"
             >
               {s}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* Full-width open-case button. */}
-        <RouterLink
-          to={`/work/${project.slug}`}
-          className="group mt-8 flex items-center justify-between rounded-xl border border-hairline px-5 py-4 font-mono text-sm uppercase tracking-[0.1em] text-fg transition-colors hover:border-accent hover:text-accent"
-        >
-          Open case
-          <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-        </RouterLink>
-
-        {liveLink && (
-          <a
-            href={liveLink.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-secondary transition-colors hover:text-accent"
+        <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <RouterLink
+            to={href}
+            className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-fg py-3 pl-6 pr-3 text-base font-semibold text-canvas [transition:background-color_200ms_ease,transform_160ms_var(--ease-out-quart)] hover:bg-[var(--ball-red)] active:scale-[0.97]"
           >
-            {liveLink.label}
-            <ArrowUpRight className="text-[0.85em]" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        )}
+            Open case
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-canvas text-fg transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-x-0.5">
+              <ArrowRight />
+            </span>
+          </RouterLink>
+
+          {liveLink && (
+            <a
+              href={liveLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex min-h-11 items-center gap-1.5 font-semibold text-fg underline decoration-hairline-strong decoration-2 underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-[var(--ball-red)]"
+            >
+              {liveLink.label}
+              <ArrowUpRight className="text-[0.9em] transition-transform duration-200 ease-[var(--ease-out-quart)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -29,20 +29,20 @@ type LinkProps = BaseProps &
 type Props = ButtonProps | LinkProps;
 
 const variantClass: Record<Variant, string> = {
-  primary:
-    'bg-fg text-canvas hover:bg-[color-mix(in_srgb,var(--color-fg)_88%,var(--color-accent))]',
-  secondary: 'border border-hairline-strong text-fg hover:border-accent hover:text-accent',
+  primary: 'bg-fg text-canvas font-semibold hover:bg-accent hover:text-accent-fg',
+  secondary:
+    'border-2 border-hairline-strong text-fg font-semibold hover:border-fg hover:bg-[color-mix(in_srgb,var(--fg)_8%,transparent)]',
   ghost: 'text-secondary hover:text-fg hover:bg-elevated',
 };
 
 const sizeClass: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm gap-1.5',
+  sm: 'h-9 px-3.5 text-sm gap-1.5',
   md: 'h-11 px-5 text-[0.95rem] gap-2',
-  lg: 'h-12 px-6 text-base gap-2',
+  lg: 'h-13 px-7 text-base gap-2',
 };
 
 const base =
-  'inline-flex select-none items-center justify-center rounded-full font-medium transition-colors duration-[250ms] ease-[var(--ease-standard)] disabled:pointer-events-none disabled:opacity-50 min-h-[44px]';
+  'inline-flex select-none items-center justify-center rounded-full min-h-[44px] [transition:background-color_200ms_ease,color_200ms_ease,border-color_200ms_ease,transform_160ms_var(--ease-out-quart)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50';
 
 export function Button(props: Props) {
   const {

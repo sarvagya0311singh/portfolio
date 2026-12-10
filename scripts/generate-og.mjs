@@ -49,22 +49,23 @@ function ogSvg({ title, sub, tag }) {
     .map((l, i) => `<tspan x="80" dy="${i === 0 ? 0 : 92}">${esc(l)}</tspan>`)
     .join('');
   return `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" fill="#0A0A0B"/>
-  <rect x="0" y="0" width="1200" height="6" fill="#4ADE9B"/>
-  <text x="80" y="120" font-family="JetBrains Mono, Menlo, monospace" font-size="26" letter-spacing="4" fill="#6E6E73">${esc(
+  <defs><radialGradient id="lamp" cx="62%" cy="30%" r="75%"><stop offset="0" stop-color="#2a8560"/><stop offset=".3" stop-color="#1a6f4d"/><stop offset=".65" stop-color="#11533a"/><stop offset="1" stop-color="#0b3d2a"/></radialGradient></defs>
+  <rect width="1200" height="630" fill="url(#lamp)"/>
+  <rect x="0" y="616" width="1200" height="14" fill="#3b1e12"/>
+  <text x="80" y="120" font-family="JetBrains Mono, Menlo, monospace" font-size="26" letter-spacing="4" fill="#e6eadb">${esc(
     tag.toUpperCase()
   )}</text>
-  <text x="80" y="300" font-family="Inter, Arial, sans-serif" font-size="80" font-weight="700" fill="#F5F5F4">${titleTspans}</text>
-  <text x="80" y="560" font-family="Inter, Arial, sans-serif" font-size="30" fill="#A1A1A6">${esc(sub)}</text>
-  <circle cx="1090" cy="551" r="9" fill="#4ADE9B"/>
+  <text x="80" y="300" font-family="Arial Narrow, Arial, sans-serif" font-size="80" font-weight="700" fill="#F4EDDA">${titleTspans}</text>
+  <text x="80" y="560" font-family="Arial, sans-serif" font-size="30" fill="#e6eadb">${esc(sub)}</text>
+  <circle cx="1090" cy="551" r="14" fill="#f3c13a"/>
   <text x="1110" y="560" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="24" fill="#6E6E73"></text>
 </svg>`;
 }
 
 function iconSvg() {
   return `<svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
-  <rect width="180" height="180" rx="40" fill="#0A0A0B"/>
-  <text x="90" y="118" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="86" font-weight="700" fill="#4ADE9B">SS</text>
+  <rect width="180" height="180" rx="40" fill="#11533a"/>
+  <text x="90" y="118" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-size="86" font-weight="700" fill="#F4EDDA">SS</text>
 </svg>`;
 }
 
