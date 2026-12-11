@@ -1103,8 +1103,10 @@
 }
 .snooker-table {
   position: relative;
-  padding: clamp(10px, 2.2%, 22px);
-  border-radius: clamp(12px, 2.4%, 26px);
+  /* Rails a little wider than the pockets (radius ≈ 2.7% of the cloth), so
+     every hole is cut into the wood and none pokes past the table's edge. */
+  padding: 3.6%;
+  border-radius: 3.2%;
   background: linear-gradient(180deg, #7a4428 0%, #4a2416 14%, #3b1e12 70%, #24110a 100%);
   box-shadow:
     inset 0 1px 0 rgb(255 220 190 / 0.25),
@@ -1137,21 +1139,22 @@
   box-shadow: inset 0 0 0 3px var(--ball-yellow);
 }
 .snooker-pocket {
+  /* Centred on the physics pocket: (--px, --py) in table units, --pr its radius.
+     --u (px per unit) and --pad-x/--pad-y (rail thickness) come from the game. */
   position: absolute;
-  z-index: 1;
-  width: clamp(16px, 3.4%, 34px);
-  aspect-ratio: 1;
+  z-index: 2;
+  left: calc(var(--pad-x, 0px) + (var(--px) - var(--pr)) * var(--u, 1px));
+  top: calc(var(--pad-y, 0px) + (var(--py) - var(--pr)) * var(--u, 1px));
+  width: calc(var(--pr) * 2 * var(--u, 1px));
+  height: calc(var(--pr) * 2 * var(--u, 1px));
   border-radius: 9999px;
-  background: radial-gradient(circle at 50% 45%, #000 55%, #1d0d07 100%);
-  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.3);
+  /* the hole: black, a little lift at the far lip, a leather rim */
+  background: radial-gradient(circle at 50% 58%, #000 0 58%, #0b0705 72%, #1d0d07 100%);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.9),
+    0 0 0 2px rgb(30 14 8 / 0.9);
   pointer-events: none;
 }
-.snooker-pocket--tl { left: 0.6%; top: 1.2%; }
-.snooker-pocket--tr { right: 0.6%; top: 1.2%; }
-.snooker-pocket--bl { left: 0.6%; bottom: 1.2%; }
-.snooker-pocket--br { right: 0.6%; bottom: 1.2%; }
-.snooker-pocket--tm { left: 50%; top: 0.2%; translate: -50% 0; }
-.snooker-pocket--bm { left: 50%; bottom: 0.2%; translate: -50% 0; }
 
 .snooker-play {
   position: absolute;
@@ -1324,7 +1327,7 @@
 }
 @media (min-width: 1024px) {
   .hero-layout {
-    --name-size: clamp(2.4rem, 3.3vw, 4.4rem);
+    --name-size: clamp(2.6rem, 3.6vw, 4.8rem);
     --table-w: min(70vw, calc((100svh - 15rem) * 2));
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--table-w);
@@ -1341,43 +1344,46 @@
 .hero-name {
   display: flex;
   flex-direction: column;
-  font-size: var(--name-size);
-  color: var(--ivory);
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
-}
-.hero-name__first {
+  /* Both words in Bodoni Moda italic. The box height is fixed (two lines), so
+     the opening's typeface cycle never moves anything below it. */
+  height: 2.08em;
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 500;
   font-optical-sizing: auto;
-  line-height: 1;
+  font-size: var(--name-size);
+  line-height: 1.04;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ivory);
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
 }
-.hero-name__last {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.32em;
-  line-height: 0.82;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  margin-top: 0.02em;
+.hero-name > span {
+  display: block;
 }
 .hero-role {
-  margin-top: 1rem;
-  max-width: 22rem;
+  margin-top: 1.1rem;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.16em;
-  line-height: 1.7;
+  line-height: 1.55;
   text-transform: uppercase;
   color: #c3cbbb;
 }
+/* A shrink-to-fit grid: the titles stay left-aligned with the name, and the ×
+   sits centred across the role's width. */
+.hero-role {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+  justify-items: start;
+}
 .hero-role__x {
-  padding-right: 0.4em;
+  justify-self: center;
   font-family: var(--font-display);
-  font-size: 1.35em;
+  font-size: 1.5em;
   font-weight: 900;
-  line-height: 0;
+  line-height: 1.05;
   color: var(--ball-yellow);
 }
 .hero-actions {
@@ -1406,19 +1412,66 @@
 
 /*
   Opening (real page loads only; skipped on return visits within the session
-  and under reduced motion). The name lockup starts large and centred,
-  holds, then shrinks into its column (transform only, so it never moves the
-  layout or hides the LCP text) while the table slides in beside it.
+  and under reduced motion):
+    0 – 1.0s   the name, large and centred, flicks through typefaces
+               (scoreboard, typewriter, serif, grotesque, poster) …
+    1.0s       … and lands on Bodoni Moda italic;
+    1.35–2.5s  the lockup shrinks into its column (transform only: it never
+               moves the layout or hides the LCP text) as the table slides in.
+  The type cycle only uses faces already on the page or built into the OS,
+  so it never waits for a download.
 */
 .hero-title {
   --intro-s: 2.5;
-  --title-w: calc(var(--name-size) * 4.2);
+  --title-w: calc(var(--name-size) * 4.4);
   transform-origin: left center;
-  animation: heroNameIntro 1.9s var(--ease-in-out) both;
+  animation: heroNameIntro 2.5s var(--ease-in-out) both;
+}
+.hero-name {
+  animation: heroNameFonts 1s steps(1, end) both;
+}
+@keyframes heroNameFonts {
+  0% {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  16% {
+    font-family: 'Courier New', Courier, monospace;
+    font-style: normal;
+    font-weight: 700;
+    text-transform: none;
+  }
+  32% {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    text-transform: none;
+  }
+  48% {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  64% {
+    font-family: Impact, 'Arial Black', 'Haettenschweiler', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  80%,
+  100% {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    text-transform: none;
+  }
 }
 @keyframes heroNameIntro {
   0%,
-  36% {
+  54% {
     transform: translate(var(--intro-x, 0), var(--intro-y, 0)) scale(var(--intro-s));
   }
   100% {
@@ -1434,11 +1487,11 @@
   .hero-title {
     --intro-s: 1.6;
     transform-origin: left top;
-    --intro-y: calc(50svh - 6rem - (var(--name-size) * 2.1 + 3rem) * var(--intro-s) / 2);
+    --intro-y: calc(50svh - 6rem - (var(--name-size) * 2.1 + 4.5rem) * var(--intro-s) / 2);
   }
 }
 .hero-game {
-  animation: heroTableIn 0.95s var(--ease-out-expo) 1.05s both;
+  animation: heroTableIn 0.95s var(--ease-out-expo) 1.55s both;
 }
 @keyframes heroTableIn {
   from {
@@ -1455,18 +1508,281 @@
   }
 }
 html:not(.intro-played) #hero .hero-item {
-  animation-delay: calc(var(--i, 0) * 70ms + 1.5s);
+  animation-delay: calc(var(--i, 0) * 70ms + 2.05s);
 }
 html.intro-played .hero-title,
+html.intro-played .hero-name,
 html.intro-played .hero-game {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-title,
+  .hero-name,
   .hero-game {
     animation: none;
   }
 }
 .snooker-table.is-playing {
   touch-action: none;
+}
+
+/* ── About: the photo puzzle ───────────────────────────────────────────── */
+.puzzle {
+  width: 100%;
+}
+.puzzle-frame {
+  padding: 0.625rem 0.625rem 0.75rem;
+  border-radius: 6px;
+  background: var(--ivory);
+  box-shadow:
+    0 18px 40px -18px rgb(0 0 0 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.35);
+  transition: transform 0.45s var(--ease-out-expo);
+}
+@media (min-width: 1024px) {
+  .puzzle-frame {
+    transform: rotate(-1.5deg);
+  }
+  .puzzle-frame.is-game {
+    transform: none;
+  }
+}
+.puzzle-board {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #0f1a14;
+  outline: none;
+}
+.puzzle-board:focus-visible {
+  box-shadow: 0 0 0 3px var(--ball-yellow);
+}
+.puzzle-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s var(--ease-out-quart);
+}
+.puzzle-board.is-playing .puzzle-photo {
+  opacity: 0;
+}
+.puzzle-board.is-playing.is-peek .puzzle-photo {
+  opacity: 1;
+  z-index: 2;
+}
+.puzzle-board.is-solved .puzzle-photo {
+  opacity: 0;
+  animation: puzzleReveal 0.01s linear 0.7s forwards;
+}
+@keyframes puzzleReveal {
+  to {
+    opacity: 1;
+  }
+}
+.puzzle-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / 3);
+  height: calc(100% / 3);
+  background-image: var(--img);
+  background-size: 300% 300%;
+  background-position: var(--bx) var(--by);
+  box-shadow: inset 0 0 0 1px rgb(15 26 20 / 0.6);
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+  transition:
+    transform 0.16s var(--ease-out-quart),
+    box-shadow 0.3s ease,
+    filter 0.2s ease;
+}
+.puzzle-tile.is-movable {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-tile.is-movable:hover {
+    filter: brightness(1.12);
+    box-shadow: inset 0 0 0 2px var(--ball-yellow);
+  }
+}
+.puzzle-tile.is-movable:active {
+  filter: brightness(0.92);
+}
+.puzzle-board.is-solved .puzzle-tile {
+  box-shadow: inset 0 0 0 0 transparent;
+}
+.puzzle-tile.is-last {
+  animation: puzzleLastTile 0.4s var(--ease-out-expo) 0.15s both;
+}
+@keyframes puzzleLastTile {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+.puzzle-play {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1rem 0.55rem 0.55rem;
+  border-radius: 9999px;
+  background: rgb(5 8 6 / 0.82);
+  color: var(--ivory);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px var(--ball-yellow),
+    0 12px 26px -10px rgb(0 0 0 / 0.7);
+  transition:
+    transform 0.16s var(--ease-out-quart),
+    background-color 0.2s ease;
+}
+.puzzle-play:hover {
+  background: rgb(0 0 0 / 0.92);
+}
+.puzzle-play:active {
+  transform: scale(0.96);
+}
+.puzzle-play__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 7px);
+  gap: 2px;
+  padding: 6px;
+  border-radius: 9999px;
+  background: var(--ball-yellow);
+}
+.puzzle-play__grid > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #1a1405;
+}
+.puzzle-play__grid > span:last-child {
+  background: transparent;
+}
+.puzzle-win {
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  z-index: 3;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  background: var(--ball-yellow);
+  color: #1a1405;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.6);
+  animation: puzzleWin 0.5s var(--ease-out-expo) 0.75s both;
+}
+.puzzle-win strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+@keyframes puzzleWin {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
+}
+.puzzle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: 2.75rem;
+  margin-top: 0.9rem;
+}
+.puzzle-stats {
+  display: flex;
+  gap: 1.1rem;
+}
+.puzzle-stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.puzzle-stats dt {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.puzzle-stats dd {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.puzzle-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.puzzle-btn {
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 9999px;
+  border: 2px solid var(--hairline-strong);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--fg);
+  user-select: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.16s var(--ease-out-quart);
+}
+.puzzle-btn:hover {
+  border-color: var(--fg);
+}
+.puzzle-btn:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-tile,
+  .puzzle-frame {
+    transition: none;
+  }
+}
+
+/* Console pill, compact past the hero: just the badge; opens on hover/focus. */
+@media (min-width: 768px) {
+  .console-trigger {
+    transition:
+      transform 0.16s var(--ease-out-quart),
+      background-color 0.2s ease,
+      padding 0.3s var(--ease-out-expo),
+      gap 0.3s var(--ease-out-expo);
+  }
+  .console-trigger__text {
+    max-width: 14rem;
+    overflow: hidden;
+    transition:
+      max-width 0.3s var(--ease-out-expo),
+      opacity 0.2s ease;
+  }
+  .console-trigger.is-compact:not(:hover):not(:focus-visible) {
+    gap: 0;
+    padding-right: 0.25rem;
+  }
+  .console-trigger.is-compact:not(:hover):not(:focus-visible) .console-trigger__text {
+    max-width: 0;
+    opacity: 0;
+  }
 }

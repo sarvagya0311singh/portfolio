@@ -29,9 +29,9 @@ export function Projects() {
     >
       <div className="space-y-28 md:space-y-40">
         {featured.map((project, i) => (
-          <Reveal key={project.slug}>
+          <div key={project.slug}>
             <ProjectCard project={project} n={i + 1} total={featured.length} flip={i % 2 === 1} />
-          </Reveal>
+          </div>
         ))}
       </div>
     </Section>
@@ -64,29 +64,29 @@ function ProjectCard({
           : 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'
       )}
     >
-      {/* Visual: the cover opens the case study too, so the biggest thing is clickable. */}
-      <RouterLink
-        to={href}
-        tabIndex={-1}
-        data-cursor="Open case"
-        className={cn(
-          'project-cover group/cover relative block min-w-0 overflow-hidden rounded-lg bg-[#0f1a14] p-2 shadow-[0_30px_60px_-30px_rgb(15_26_20_/_0.55)] md:p-3',
-          flip && 'lg:order-2'
-        )}
-      >
-        {project.cover ? (
-          <Media
-            src={project.cover.src}
-            alt={project.cover.alt}
-            aspectRatio={project.cover.aspectRatio ?? '4 / 3'}
-            className="rounded-[4px]"
-          />
-        ) : (
-          <ImagePlaceholder label={`IMG://${String(n).padStart(2, '0')}`} aspect="4 / 3" />
-        )}
-      </RouterLink>
+      {/* Visual: the cover opens the case study too, so the biggest thing is clickable.
+          It wipes open from the top; the details slide in from the other side. */}
+      <Reveal variant="clip" className={cn('min-w-0', flip && 'lg:order-2')}>
+        <RouterLink
+          to={href}
+          tabIndex={-1}
+          data-cursor="Open case"
+          className="project-cover group/cover relative block min-w-0 overflow-hidden rounded-lg bg-[#0f1a14] p-2 shadow-[0_30px_60px_-30px_rgb(15_26_20_/_0.55)] md:p-3"
+        >
+          {project.cover ? (
+            <Media
+              src={project.cover.src}
+              alt={project.cover.alt}
+              aspectRatio={project.cover.aspectRatio ?? '4 / 3'}
+              className="rounded-[4px]"
+            />
+          ) : (
+            <ImagePlaceholder label={`IMG://${String(n).padStart(2, '0')}`} aspect="4 / 3" />
+          )}
+        </RouterLink>
+      </Reveal>
 
-      <div className={cn('min-w-0', flip && 'lg:order-1')}>
+      <Reveal variant={flip ? 'left' : 'right'} className={cn('min-w-0', flip && 'lg:order-1')}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="inline-flex items-center gap-2 rounded-full bg-fg px-3 py-1 text-xs font-bold uppercase tracking-[0.1em] text-canvas">
             <span aria-hidden="true" className="ball h-2.5 w-2.5" />
@@ -165,7 +165,7 @@ function ProjectCard({
             </a>
           )}
         </div>
-      </div>
+      </Reveal>
     </article>
   );
 }

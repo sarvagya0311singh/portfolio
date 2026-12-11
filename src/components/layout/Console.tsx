@@ -62,6 +62,15 @@ export function Console() {
   const [seen, setSeen] = useState(true);
   const [intro, setIntro] = useState(false);
   const [pinging, setPinging] = useState(false);
+  // Past the hero the pill shrinks to its badge, so it never sits over content
+  // you're reading or playing (it opens back out on hover/focus).
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   useEffect(() => {
     let opened = false;
     try {
@@ -315,7 +324,8 @@ export function Console() {
           'console-trigger',
           intro && 'is-intro',
           pinging && 'is-pinging',
-          seen && 'is-seen'
+          seen && 'is-seen',
+          compact && 'is-compact'
         )}
       >
         <span className="console-trigger__badge" aria-hidden="true">

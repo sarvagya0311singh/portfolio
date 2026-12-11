@@ -9,7 +9,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 const at = (i: number): CSSProperties => ({ '--i': i }) as CSSProperties;
 
 /** Length of the opening (big name → side, table emerges), ms. Mirrors globals.css. */
-const INTRO_MS = 1900;
+const INTRO_MS = 2500;
 
 /**
  * First viewport: a dark hall with a real snooker table.
@@ -53,17 +53,20 @@ export function Hero() {
             {/* The name is the LCP element: visible from the first paint (the
                 opening only transforms it, never hides it). */}
             <h1 id="hero-heading" tabIndex={-1} className="hero-name outline-none">
-              <span className="hero-name__first">{first}</span>
-              <span className="hero-name__last">{rest.join(' ')}</span>
+              <span>{first}</span>
+              <span>{rest.join(' ')}</span>
             </h1>
+            {/* Role on three lines: the first title, the ×, the second title. */}
             <p className="hero-role">
               {roleParts.map((part, i) => (
                 <Fragment key={i}>
-                  {i > 0 && ' '}
-                  <span className="whitespace-nowrap">
-                    {i > 0 && <span className="hero-role__x">×</span>}
-                    {part.trim()}
-                  </span>
+                  {i > 0 && (
+                    <span className="hero-role__x" aria-hidden="true">
+                      ×
+                    </span>
+                  )}
+                  {i > 0 && <span className="sr-only"> and </span>}
+                  <span>{part.trim()}</span>
                 </Fragment>
               ))}
             </p>

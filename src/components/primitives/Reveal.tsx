@@ -3,20 +3,34 @@ import { m } from 'motion/react';
 import { useEntrance } from '@/hooks/useEntrance';
 import type { Variants } from 'motion/react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { reducedReveal, revealVariants, staggerChild, staggerParent } from '@/lib/motion';
+import {
+  reducedReveal,
+  revealSet,
+  staggerChild,
+  staggerParent,
+  type RevealVariant,
+} from '@/lib/motion';
 
 interface RevealProps {
   children: ReactNode;
   className?: string;
   /** Stagger direct children (each wrapped in RevealItem). */
   stagger?: boolean;
-  as?: 'div' | 'section' | 'ul' | 'li' | 'header';
+  as?: 'div' | 'section' | 'ul' | 'li' | 'header' | 'figure';
+  /** How it enters (ignored when `stagger`, where children choose). */
+  variant?: RevealVariant;
 }
 
-export function Reveal({ children, className, stagger = false, as = 'div' }: RevealProps) {
+export function Reveal({
+  children,
+  className,
+  stagger = false,
+  as = 'div',
+  variant = 'up',
+}: RevealProps) {
   const reduced = usePrefersReducedMotion();
   const { ref, controls } = useEntrance<HTMLElement>();
-  const variants: Variants = reduced ? reducedReveal : stagger ? staggerParent : revealVariants;
+  const variants: Variants = reduced ? reducedReveal : stagger ? staggerParent : revealSet[variant];
   const MotionTag = m[as];
 
   return (
@@ -35,15 +49,17 @@ export function Reveal({ children, className, stagger = false, as = 'div' }: Rev
 interface RevealItemProps {
   children: ReactNode;
   className?: string;
-  as?: 'div' | 'li' | 'span';
+  as?: 'div' | 'li' | 'span' | 'p';
+  variant?: RevealVariant;
 }
 
 /** Child of a staggered Reveal. */
-export function RevealItem({ children, className, as = 'div' }: RevealItemProps) {
+export function RevealItem({ children, className, as = 'div', variant }: RevealItemProps) {
   const reduced = usePrefersReducedMotion();
   const MotionTag = m[as];
+  const v = reduced ? reducedReveal : variant ? revealSet[variant] : staggerChild;
   return (
-    <MotionTag className={className} variants={reduced ? reducedReveal : staggerChild}>
+    <MotionTag className={className} variants={v}>
       {children}
     </MotionTag>
   );

@@ -105,3 +105,63 @@ export const headingSub: Variants = {
   hidden: { opacity: 0, y: 12 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: ease.enter, delay: 0.1 } },
 };
+
+/**
+ * Entrance variants, so each section arrives in its own way instead of every
+ * block fading up identically. All are one-time, ease-out-expo, ≤ 0.8s.
+ */
+export type RevealVariant =
+  | 'up'
+  | 'left'
+  | 'right'
+  | 'blur'
+  | 'clip'
+  | 'deal'
+  | 'dealRight'
+  | 'scale';
+const enter = (extra: object = {}) => ({
+  transition: { duration: 0.75, ease: ease.enter, ...extra },
+});
+export const revealSet: Record<RevealVariant, Variants> = {
+  up: revealVariants,
+  left: {
+    hidden: { opacity: 0, x: -56 },
+    visible: { opacity: 1, x: 0, ...enter() },
+  },
+  right: {
+    hidden: { opacity: 0, x: 56 },
+    visible: { opacity: 1, x: 0, ...enter() },
+  },
+  /** Text sharpening out of a soft blur. */
+  blur: {
+    hidden: { opacity: 0, y: 18, filter: 'blur(10px)' },
+    visible: { opacity: 1, y: 0, filter: 'blur(0px)', ...enter({ duration: 0.8 }) },
+  },
+  /** Images wiping open from the top, settling from a slight zoom. */
+  clip: {
+    hidden: { clipPath: 'inset(0% 0% 100% 0%)', scale: 1.04 },
+    visible: { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ...enter({ duration: 0.9 }) },
+  },
+  /** A card dealt onto the table from the left. */
+  deal: {
+    hidden: { opacity: 0, x: -90, y: 30, rotate: -10 },
+    visible: { opacity: 1, x: 0, y: 0, rotate: 0, ...enter({ duration: 0.85 }) },
+  },
+  /** The same card, dealt in from the right. */
+  dealRight: {
+    hidden: { opacity: 0, x: 90, y: 30, rotate: 10 },
+    visible: { opacity: 1, x: 0, y: 0, rotate: 0, ...enter({ duration: 0.85 }) },
+  },
+  /** Swings up into place from a slight tilt. */
+  scale: {
+    hidden: { opacity: 0, y: 40, scale: 0.94, rotateX: 12, transformPerspective: 1200 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      rotateX: 0,
+      transformPerspective: 1200,
+      ...enter({ duration: 0.85 }),
+    },
+  },
+};

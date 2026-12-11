@@ -87,7 +87,11 @@ export function JourneyTimeline() {
         </span>
 
         {journey.map((entry, i) => (
-          <RevealItem as="li" key={`${entry.org}-${entry.start}`}>
+          <RevealItem
+            as="li"
+            key={`${entry.org}-${entry.start}`}
+            variant={entry.kind === 'EDU' ? 'left' : 'right'}
+          >
             <Entry
               entry={entry}
               n={i + 1}

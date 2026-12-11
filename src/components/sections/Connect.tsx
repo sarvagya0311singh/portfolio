@@ -4,6 +4,7 @@ import { Section } from './Section';
 import { Copy, Check, ArrowUpRight, Download } from '@/components/icons';
 import { useClipboard } from '@/hooks/useClipboard';
 import { cn } from '@/lib/cn';
+import { Reveal, RevealItem } from '@/components/primitives/Reveal';
 
 /**
  * The close: back on a lit table. The email is set as large as the name in the
@@ -48,7 +49,7 @@ export function Connect() {
       className="md:pb-40"
     >
       {/* Primary action: the email, at display size, with copy. */}
-      <div className="flex flex-col items-start gap-5">
+      <Reveal variant="blur" className="flex flex-col items-start gap-5">
         <a
           href={`mailto:${profile.email}`}
           className="group relative max-w-full pb-2 font-display text-[clamp(1.75rem,0.3rem+6.2vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.005em] text-fg"
@@ -56,7 +57,10 @@ export function Connect() {
           {/* Break after the @ only if it truly can't fit, never mid-word. */}
           {profile.email.split('@')[0]}@<wbr />
           {profile.email.split('@')[1]}
-          <span aria-hidden="true" className="absolute bottom-0 left-0 h-[0.06em] w-full rounded-full bg-hairline-strong" />
+          <span
+            aria-hidden="true"
+            className="absolute bottom-0 left-0 h-[0.06em] w-full rounded-full bg-hairline-strong"
+          />
           <span
             aria-hidden="true"
             className="absolute bottom-0 left-0 h-[0.06em] w-full origin-left scale-x-0 rounded-full bg-accent transition-transform duration-400 ease-[var(--ease-out-expo)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
@@ -77,13 +81,17 @@ export function Connect() {
             <Copy
               className={cn(
                 'absolute transition-[opacity,transform,filter] duration-200 ease-[var(--ease-out-quart)]',
-                state === 'copied' ? 'scale-50 opacity-0 blur-[2px]' : 'scale-100 opacity-100 blur-0'
+                state === 'copied'
+                  ? 'scale-50 opacity-0 blur-[2px]'
+                  : 'scale-100 opacity-100 blur-0'
               )}
             />
             <Check
               className={cn(
                 'absolute transition-[opacity,transform,filter] duration-200 ease-[var(--ease-out-quart)]',
-                state === 'copied' ? 'scale-100 opacity-100 blur-0' : 'scale-50 opacity-0 blur-[2px]'
+                state === 'copied'
+                  ? 'scale-100 opacity-100 blur-0'
+                  : 'scale-50 opacity-0 blur-[2px]'
               )}
             />
           </span>
@@ -92,12 +100,21 @@ export function Connect() {
         <span aria-live="polite" className="sr-only">
           {state === 'copied' ? 'Email address copied to clipboard' : ''}
         </span>
-      </div>
+      </Reveal>
 
       {/* Elsewhere: socials + résumé, as rows. */}
-      <ul className="mt-16 max-w-4xl border-t-2 border-hairline-strong md:mt-20">
+      <Reveal
+        stagger
+        as="ul"
+        className="mt-16 max-w-4xl border-t-2 border-hairline-strong md:mt-20"
+      >
         {rows.map((r) => (
-          <li key={r.key} className="border-b-2 border-hairline-strong">
+          <RevealItem
+            as="li"
+            variant="right"
+            key={r.key}
+            className="border-b-2 border-hairline-strong"
+          >
             <a
               href={r.href}
               target="_blank"
@@ -115,9 +132,9 @@ export function Connect() {
               </span>
               {r.external && <span className="sr-only">(opens in a new tab)</span>}
             </a>
-          </li>
+          </RevealItem>
         ))}
-      </ul>
+      </Reveal>
 
       {profile.phone && (
         <div className="mt-8">

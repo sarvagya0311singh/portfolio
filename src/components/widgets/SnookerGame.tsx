@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -256,17 +256,6 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
       for (const p of Object.values(SPOT)) {
         ctx.beginPath();
         ctx.arc(S(p.x), S(p.y), Math.max(1, S(1.6)), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // pockets
-      for (const p of POCKETS) {
-        const g = ctx.createRadialGradient(S(p.x), S(p.y), S(p.r * 0.2), S(p.x), S(p.y), S(p.r));
-        g.addColorStop(0, 'rgba(0,0,0,1)');
-        g.addColorStop(0.75, 'rgba(2,6,4,0.95)');
-        g.addColorStop(1, 'rgba(2,6,4,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(S(p.x), S(p.y), S(p.r), 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -570,6 +559,11 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // One set of pockets only: the DOM holes are placed from these values so
+      // each sits exactly on its physics pocket (cloth corner / cushion middle).
+      table.style.setProperty('--u', `${scale}px`);
+      table.style.setProperty('--pad-x', `${cloth.offsetLeft}px`);
+      table.style.setProperty('--pad-y', `${cloth.offsetTop}px`);
       makeSprites();
       redraw();
     };
@@ -745,8 +739,13 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
         className={cn('snooker-table', playing && 'is-playing')}
         data-cursor-plain
       >
-        {(['tl', 'tm', 'tr', 'bl', 'bm', 'br'] as const).map((p) => (
-          <span key={p} aria-hidden="true" className={`snooker-pocket snooker-pocket--${p}`} />
+        {POCKETS.map((p, i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="snooker-pocket"
+            style={{ '--px': p.x, '--py': p.y, '--pr': p.r } as CSSProperties}
+          />
         ))}
         <div ref={clothRef} className="snooker-cloth">
           <canvas
