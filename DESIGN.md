@@ -131,3 +131,18 @@ Contrast measured on every tone: text ≥ 10.9:1, secondary ≥ 9.3:1, muted ≥
   `achievements` command.
 - Snooker shot replay: potting shots are recorded and can be replayed at half speed with
   trails.
+
+## The hero snooker table (rebuilt Dec 2026)
+
+- One canvas draws the whole table (wood, cloth, cushions, jaws, pockets, balls) from the same
+  geometry the physics uses, so pockets and cushions line up at every size. All six pockets are
+  the same size (about 1.6 balls across) and sit the same distance behind the cushion line.
+- Cushions are line segments at the green's edge, and the angled jaws lead into each pocket. A
+  ball whose centre crosses the cushion line can only be in a pocket mouth, so it always drops.
+- Narrow containers (≤ 560px) draw the table upright with baulk at the bottom, sized to fit one
+  screen along with the power cue.
+- Power cue: a slot beside the table (underneath on phones) with the white at one end. Pull the
+  cue back and let go to shoot. Holding the mouse on the table still works, and so do Space and
+  the arrow keys.
+- Rules live in `lib/snookerRules.ts` (unit tested): reds then colours, colours respotted while
+  reds remain, then the colours in order, with fouls at 4–7 and the white in hand in the D.
