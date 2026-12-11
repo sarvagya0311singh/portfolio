@@ -47,48 +47,58 @@ export function Projects() {
 
 function PinnedStrip() {
   const outer = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [dist, setDist] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  // Each project gets a whole screen's width, so only one is ever in view:
+  // the next one is entirely off to the right until you scroll.
+  const [slideW, setSlideW] = useState(0);
   const [active, setActive] = useState(0);
+  const dist = slideW * (featured.length - 1);
 
   useLayoutEffect(() => {
     const measure = () => {
-      if (!track.current) return;
-      setDist(Math.max(0, track.current.scrollWidth - window.innerWidth));
+      if (stage.current) setSlideW(stage.current.clientWidth);
     };
     measure();
     const ro = new ResizeObserver(measure);
-    if (track.current) ro.observe(track.current);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
+    if (stage.current) ro.observe(stage.current);
+    return () => ro.disconnect();
   }, []);
 
   const { scrollYProgress } = useScroll({ target: outer, offset: ['start start', 'end end'] });
-  const x = useTransform(scrollYProgress, (v) => -v * dist);
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+  // A short hold at each end: the first project settles before it slides,
+  // and the last one stays put for a moment before the section scrolls on.
+  const HOLD = 0.12;
+  const slide = useTransform(scrollYProgress, [HOLD, 1 - HOLD], [0, 1], { clamp: true });
+  const x = useTransform(slide, (v) => -v * dist);
+  useMotionValueEvent(slide, 'change', (v) => {
     const i = Math.round(v * (featured.length - 1));
     setActive((prev) => (prev === i ? prev : i));
   });
 
   return (
-    <div ref={outer} className="relative" style={{ height: `calc(100svh + ${dist}px)` }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
-        <m.div
-          ref={track}
-          className="flex w-max items-center gap-[4vw] px-[var(--spacing-gutter)]"
-          style={{ x }}
-        >
+    <div
+      ref={outer}
+      className="relative"
+      style={{ height: `calc(100svh + ${Math.round(dist / (1 - HOLD * 2))}px)` }}
+    >
+      <div
+        ref={stage}
+        className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden"
+      >
+        <m.div className="flex w-max items-center" style={{ x }}>
           {featured.map((p, i) => (
-            <ProjectCard
+            <div
               key={p.slug}
-              project={p}
-              n={i + 1}
-              total={featured.length}
-              className="w-[min(74rem,80vw)]"
-            />
+              className="flex shrink-0 justify-center px-[var(--spacing-gutter)]"
+              style={{ width: slideW || '100vw' }}
+            >
+              <ProjectCard
+                project={p}
+                n={i + 1}
+                total={featured.length}
+                className="w-full max-w-[74rem]"
+              />
+            </div>
           ))}
         </m.div>
 
@@ -99,7 +109,7 @@ function PinnedStrip() {
           <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[rgb(244_237_218_/_0.16)]">
             <m.span
               className="block h-full origin-left rounded-full bg-accent"
-              style={{ scaleX: scrollYProgress }}
+              style={{ scaleX: slide }}
             />
           </div>
           <span className="text-xs font-bold uppercase tracking-[0.14em]">Scroll to slide →</span>
@@ -253,7 +263,9 @@ function ProjectCard({
 
         {topMetric && (
           <p className="mt-6 flex items-baseline gap-3 border-y border-hairline-strong py-3">
-            <span className="display text-[3rem] leading-[0.8] text-fg tnum">{topMetric.value}</span>
+            <span className="display text-[3rem] leading-[0.8] text-fg tnum">
+              {topMetric.value}
+            </span>
             <span className="text-base font-semibold text-secondary">{topMetric.label}</span>
           </p>
         )}
