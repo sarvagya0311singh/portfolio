@@ -14,6 +14,7 @@ import { skills } from '@/content/skills';
 import { formatMonthYear } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { ACHIEVEMENTS, unlock, unlocked } from '@/lib/achievements';
 
 /**
  * The scorer's console: an easter egg for the engineers who visit. Press ` (or
@@ -38,6 +39,7 @@ const COMMANDS = [
   'contact',
   'resume',
   'rack',
+  'achievements',
   'clear',
   'exit',
 ] as const;
@@ -99,6 +101,8 @@ export function Console() {
     returnTo.current = document.activeElement as HTMLElement | null;
     setOpen(true);
     setSeen(true);
+    // after the dialog is up, so its toast doesn't fight the focus move
+    window.setTimeout(() => unlock('console'), 400);
     setIntro(false);
     setPinging(false);
     try {
@@ -167,6 +171,7 @@ export function Console() {
                 ['contact', 'how to reach me'],
                 ['resume', 'download the CV'],
                 ['rack', 'restart the snooker table'],
+                ['achievements', 'what you have unlocked'],
                 ['clear · exit', 'tidy up · close'],
               ].map(([c, d]) => (
                 <li key={c}>
@@ -271,6 +276,23 @@ export function Console() {
           }, 60);
         }, 300);
         break;
+      case 'achievements': {
+        const have = unlocked();
+        res.push(out(`${have.size} of ${ACHIEVEMENTS.length} unlocked.`));
+        ACHIEVEMENTS.forEach((ac) =>
+          res.push(
+            out(
+              <span>
+                <span className={have.has(ac.id) ? 'text-[var(--ball-yellow)]' : 'text-[#5f6b63]'}>
+                  {have.has(ac.id) ? '●' : '○'} {ac.title}
+                </span>
+                <span className="text-[#8fa396]"> · {ac.description}</span>
+              </span>
+            )
+          )
+        );
+        break;
+      }
       case 'clear':
         setLines([]);
         return;

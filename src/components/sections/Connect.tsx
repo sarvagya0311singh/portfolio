@@ -43,7 +43,7 @@ export function Connect() {
       index="05"
       label="Let's Connect"
       ball="pink"
-      ground="baize"
+      tone="plum"
       title="The inbox is open."
       intro={profile.connectLine}
       className="md:pb-40"

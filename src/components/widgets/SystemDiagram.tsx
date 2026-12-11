@@ -23,7 +23,9 @@ export function SystemDiagram({ nodes, edges, label }: Props) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const main = nodes.filter((n) => (n.row ?? 0) === 0);
   const col = (id: string) => main.findIndex((n) => n.id === id) * 2 + 1;
-  const cols = main.map((_, i) => (i === 0 ? 'minmax(0,1fr)' : 'minmax(6.5rem,8rem) minmax(0,1fr)')).join(' ');
+  const cols = main
+    .map((_, i) => (i === 0 ? 'minmax(0,1fr)' : 'minmax(6.5rem,8rem) minmax(0,1fr)'))
+    .join(' ');
 
   return (
     <figure className="@container my-8" aria-label={label}>
@@ -44,14 +46,21 @@ export function SystemDiagram({ nodes, edges, label }: Props) {
           if ((to.row ?? 0) === 0) {
             const c = Math.min(col(e.from), col(e.to)) + 1;
             return (
-              <div key={`${e.from}-${e.to}`} className="self-center px-2" style={{ gridColumn: c, gridRow: 1 }}>
+              <div
+                key={`${e.from}-${e.to}`}
+                className="self-center px-2"
+                style={{ gridColumn: c, gridRow: 1 }}
+              >
                 <HConnector label={e.label} />
               </div>
             );
           }
           const c = col(to.under ?? e.from);
           return (
-            <div key={`${e.from}-${e.to}`} style={{ gridColumn: `${c - 1 < 1 ? c : c - 1} / ${c + 2}`, gridRow: 2 }}>
+            <div
+              key={`${e.from}-${e.to}`}
+              style={{ gridColumn: `${c - 1 < 1 ? c : c - 1} / ${c + 2}`, gridRow: 2 }}
+            >
               <VConnector label={e.label} />
             </div>
           );
@@ -61,7 +70,10 @@ export function SystemDiagram({ nodes, edges, label }: Props) {
           .map((n) => {
             const c = col(n.under ?? '');
             return (
-              <div key={n.id} style={{ gridColumn: `${c - 1 < 1 ? c : c - 1} / ${c + 2}`, gridRow: 3 }}>
+              <div
+                key={n.id}
+                style={{ gridColumn: `${c - 1 < 1 ? c : c - 1} / ${c + 2}`, gridRow: 3 }}
+              >
                 <NodeBox node={n} wide />
               </div>
             );

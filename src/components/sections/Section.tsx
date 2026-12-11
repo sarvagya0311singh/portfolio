@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import { Container } from '@/components/primitives/Container';
-import { m } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
+import { useRef } from 'react';
 import { useEntrance } from '@/hooks/useEntrance';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import {
@@ -14,6 +15,15 @@ import {
 import { cn } from '@/lib/cn';
 
 export type Ground = 'hall' | 'baize' | 'ivory';
+/** Section tones for colour direction A: each section in its ball's deep colour. */
+export type Tone = 'amber' | 'baize' | 'mahogany' | 'royal' | 'plum';
+const TONE_BG: Record<Tone, string> = {
+  amber: '#3a2a0e',
+  baize: '#0e3a28',
+  mahogany: '#2b150d',
+  royal: '#102456',
+  plum: '#3a1028',
+};
 
 /**
  * Colour balls in potting order. Sections take them in sequence, so the order
@@ -37,12 +47,16 @@ interface SectionProps {
   label: string;
   ball?: BallName;
   ground?: Ground;
+  /** The section's colour (direction A). Overrides `ground`. */
+  tone?: Tone;
   title?: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
   wide?: boolean;
   /** Extra classes for the content column (e.g. a responsive max-width), overriding `wide`. */
   contentClassName?: string;
+  /** Render children full-bleed (no content column), e.g. a horizontal strip. */
+  bleed?: boolean;
   className?: string;
 }
 
@@ -55,25 +69,29 @@ export function Section({
   label,
   ball = 'yellow',
   ground = 'hall',
+  tone,
   title,
   intro,
   children,
   wide = false,
   contentClassName,
   className,
+  bleed = false,
 }: SectionProps) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
+      data-tone-bg={tone ? TONE_BG[tone] : undefined}
       className={cn(
-        `ground-${ground} relative isolate py-24 md:py-36`,
-        ground === 'baize' && 'felt rail-top rail-bottom',
+        tone ? `tone-${tone}` : `ground-${ground}`,
+        'relative isolate py-24 md:py-36',
+        !tone && ground === 'baize' && 'felt rail-top rail-bottom',
         className
       )}
       style={{ '--section-ball': BALL[ball] } as CSSProperties}
     >
-      {ground === 'baize' && <span aria-hidden="true" className="lamp" />}
+      {!tone && ground === 'baize' && <span aria-hidden="true" className="lamp" />}
       <Container>
         <SectionHeading
           id={id}
@@ -83,7 +101,9 @@ export function Section({
           intro={intro}
         />
       </Container>
-      {contentClassName ? (
+      {bleed ? (
+        children
+      ) : contentClassName ? (
         <div className={cn('mx-auto w-full px-[var(--spacing-gutter)]', contentClassName)}>
           {children}
         </div>
@@ -114,6 +134,11 @@ function SectionHeading({
 }) {
   const reduced = usePrefersReducedMotion();
   const { ref, controls } = useEntrance<HTMLElement>('0px 0px -15% 0px');
+  // Scroll-linked drift: the title row slides from right to left as it
+  // crosses the screen, so the headings respond to scrolling, not just arrive.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: rowRef, offset: ['start end', 'end start'] });
+  const drift = useTransform(scrollYProgress, [0, 1], ['6vw', '-6vw']);
   const v = (variants: typeof headingBall) => (reduced ? reducedReveal : variants);
 
   return (
@@ -124,7 +149,11 @@ function SectionHeading({
       initial={false}
       animate={controls}
     >
-      <div className="flex items-center gap-[0.28em] text-section">
+      <m.div
+        ref={rowRef}
+        className="flex items-center gap-[0.28em] text-section"
+        style={reduced ? undefined : { x: drift }}
+      >
         <m.span
           aria-hidden="true"
           variants={v(headingBall)}
@@ -138,7 +167,7 @@ function SectionHeading({
         >
           {label}
         </m.h2>
-      </div>
+      </m.div>
 
       {title && (
         <m.p

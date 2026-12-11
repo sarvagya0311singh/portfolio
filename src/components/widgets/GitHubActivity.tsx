@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import snapshot from '@/content/generated/github.json';
-import {
-  buildHeatmap,
-  fetchLiveGitHub,
-  normalizeGitHub,
-  type GitHubData,
-} from '@/lib/github';
+import { buildHeatmap, fetchLiveGitHub, normalizeGitHub, type GitHubData } from '@/lib/github';
 import { relativeTime, formatShortDate } from '@/lib/format';
 import { safeStorage } from '@/hooks/useLocalStorage';
 import { cn } from '@/lib/cn';
@@ -25,8 +20,7 @@ const LANG_COLORS: Record<string, string> = {
   Rust: '#dea584',
 };
 
-const runtimeUsername =
-  (import.meta.env.VITE_GITHUB_USERNAME ?? '').trim() || null;
+const runtimeUsername = (import.meta.env.VITE_GITHUB_USERNAME ?? '').trim() || null;
 
 export function GitHubActivity() {
   const base = useMemo(() => normalizeGitHub(snapshot), []);
@@ -104,7 +98,11 @@ export function GitHubActivity() {
 
       {weeks.length > 0 && (
         <div className="space-y-3">
-          <div className="flex gap-[3px] overflow-x-auto pb-1" role="img" aria-label={`${total} contributions in the last weeks`}>
+          <div
+            className="flex gap-[3px] overflow-x-auto pb-1"
+            role="img"
+            aria-label={`${total} contributions in the last weeks`}
+          >
             {weeks.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-[3px]">
                 {week.cells.map((cell) => (
@@ -143,7 +141,9 @@ export function GitHubActivity() {
                     {repo.name}
                   </span>
                   {repo.stars > 0 && (
-                    <span className="shrink-0 font-mono text-xs text-muted tnum">★ {repo.stars}</span>
+                    <span className="shrink-0 font-mono text-xs text-muted tnum">
+                      ★ {repo.stars}
+                    </span>
                   )}
                 </div>
                 {repo.description && (

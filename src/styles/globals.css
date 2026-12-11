@@ -1199,7 +1199,7 @@
 
 .snooker-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 0.75rem 1.25rem;
   margin-top: 0.9rem;
@@ -1296,7 +1296,8 @@
   the surname in the condensed scoreboard face, the role in tracked caps.
 */
 .hero-hall {
-  background-color: #050806;
+  /* warm mahogany shadow rather than flat black: the hall around the table */
+  background-color: #120b08;
   color: var(--ivory);
   --fg: var(--ivory);
   --secondary: #c3cbbb;
@@ -1785,4 +1786,322 @@ html.intro-played .hero-game {
     max-width: 0;
     opacity: 0;
   }
+}
+
+/*
+  ── Colour A: "the colours, potted in order" ─────────────────────────────
+  Each section takes a deep version of its ball colour. Tone classes set the
+  text roles only; the background is painted on <main> and blended between
+  neighbouring sections as you scroll (see ScrollTint), so moving down the
+  page feels like moving along the table. Contrast checked on every tone:
+  text ≥ 10.9:1, secondary ≥ 9.3:1, muted ≥ 6.3:1, accent ≥ 7.6:1.
+*/
+.tone-amber,
+.tone-baize,
+.tone-mahogany,
+.tone-royal,
+.tone-plum {
+  --fg: var(--ivory);
+  --accent-fg: #1a1405;
+  color: var(--fg);
+}
+.tone-amber {
+  --canvas: #3a2a0e;
+  --surface: #4a3612;
+  --elevated: #574118;
+  --secondary: #e6d6b0;
+  --muted: #c4ad7e;
+  --accent: var(--ball-yellow);
+  --hairline: rgb(244 237 218 / 0.14);
+  --hairline-strong: rgb(244 237 218 / 0.28);
+}
+.tone-baize {
+  --canvas: #0e3a28;
+  --surface: #134a34;
+  --elevated: #18573e;
+  --secondary: #cfe2d0;
+  --muted: #9fc4ab;
+  --accent: #7fe0a8;
+  --hairline: rgb(244 237 218 / 0.14);
+  --hairline-strong: rgb(244 237 218 / 0.28);
+}
+.tone-mahogany {
+  --canvas: #2b150d;
+  --surface: #3a1d12;
+  --elevated: #482617;
+  --secondary: #e8d0c0;
+  --muted: #c49c85;
+  --accent: #ff8b75;
+  --hairline: rgb(244 237 218 / 0.14);
+  --hairline-strong: rgb(244 237 218 / 0.28);
+}
+.tone-royal {
+  --canvas: #102456;
+  --surface: #16306b;
+  --elevated: #1c3a7d;
+  --secondary: #d2dcf6;
+  --muted: #a3b6e8;
+  --accent: #8cc4ff;
+  --hairline: rgb(244 237 218 / 0.16);
+  --hairline-strong: rgb(244 237 218 / 0.3);
+}
+.tone-plum {
+  --canvas: #3a1028;
+  --surface: #4a1734;
+  --elevated: #581e3f;
+  --secondary: #f1d2e2;
+  --muted: #d6a0bd;
+  --accent: #f4a3c4;
+  --accent-fg: #2a0a1b;
+  --hairline: rgb(244 237 218 / 0.16);
+  --hairline-strong: rgb(244 237 218 / 0.3);
+}
+/* Without JS (or before it runs) each section still shows its own colour. */
+html:not(.tint-live) [data-tone-bg] {
+  background-color: var(--canvas);
+}
+.site-main {
+  transition: background-color 0.12s linear;
+}
+
+/* Sliding tabs: one pill glides to the selected item (transform + size). */
+.sliding-tabs {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 1.6rem;
+  background: rgb(0 0 0 / 0.22);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.sliding-tabs__pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.6);
+  transition:
+    transform 0.38s var(--ease-out-expo),
+    width 0.38s var(--ease-out-expo),
+    height 0.38s var(--ease-out-expo),
+    opacity 0.2s ease;
+  pointer-events: none;
+}
+.sliding-tabs__btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  transition:
+    color 0.25s ease,
+    transform 0.16s var(--ease-out-quart);
+}
+.sliding-tabs__btn:active {
+  transform: scale(0.96);
+}
+.sliding-tabs__btn.is-on {
+  color: var(--accent-fg);
+}
+.sliding-tabs__meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sliding-tabs__pill {
+    transition: opacity 0.2s ease;
+  }
+}
+
+/* Split-flap numbers: a changed character flips down from the top half. */
+.flip-num {
+  display: inline-flex;
+  perspective: 400px;
+}
+.flip-num__ch {
+  display: inline-block;
+  transform-origin: 50% 0;
+  animation: flipIn 0.42s var(--ease-out-expo);
+  backface-visibility: hidden;
+}
+@keyframes flipIn {
+  from {
+    transform: rotateX(-95deg);
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-num__ch {
+    animation: none;
+  }
+}
+
+/* Swipe strip (phones / reduced motion): native horizontal scroll, no bar. */
+.swipe-strip {
+  scrollbar-width: none;
+  scroll-padding-inline: var(--spacing-gutter);
+  -webkit-overflow-scrolling: touch;
+}
+.swipe-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+  Page transitions (View Transitions API, via React Router's viewTransition):
+  the project screenshot keeps its shared name (cover-<slug>) on both pages, so
+  it morphs from the card into the case-study header; everything else
+  cross-fades quickly. Browsers without support just navigate.
+*/
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+.cs-tabs {
+  background: rgb(10 18 14 / 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Achievement toasts (bottom-right, stacked). */
+.toasts {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.8rem 1rem 0.8rem 0.8rem;
+  border-radius: 1rem;
+  background: #0b0806;
+  color: var(--ivory);
+  text-align: left;
+  box-shadow:
+    0 0 0 1.5px var(--ball-yellow),
+    0 20px 40px -16px rgb(0 0 0 / 0.75);
+  animation: toastIn 0.5s var(--ease-out-expo);
+}
+.toast__ball {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.toast__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.toast__kicker {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ball-yellow);
+}
+.toast strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.toast__desc {
+  font-size: 0.8125rem;
+  color: #c3cbbb;
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* Sound toggle: above the console button on desktop, beside it on phones. */
+.sound-toggle {
+  position: absolute;
+  top: 0.875rem;
+  right: 12.6rem;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: #05080a;
+  color: #c3cbbb;
+  box-shadow: 0 0 0 1.5px rgb(244 237 218 / 0.25);
+  transition:
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.16s var(--ease-out-quart);
+}
+.sound-toggle:hover {
+  color: var(--ivory);
+}
+.sound-toggle:active {
+  transform: scale(0.94);
+}
+.sound-toggle.is-on {
+  color: var(--ball-yellow);
+  box-shadow: 0 0 0 1.5px var(--ball-yellow);
+}
+@media (min-width: 768px) {
+  .sound-toggle {
+    position: fixed;
+    top: auto;
+    right: auto;
+    left: max(1.6rem, env(safe-area-inset-left));
+    bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 4rem);
+  }
+}
+@media print {
+  .sound-toggle,
+  .toasts {
+    display: none !important;
+  }
+}
+
+.snooker-replay {
+  border-color: var(--ball-yellow);
+  color: var(--ball-yellow);
+}
+.snooker-replay:disabled {
+  opacity: 0.6;
 }

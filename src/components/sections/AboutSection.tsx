@@ -11,7 +11,7 @@ export function AboutSection() {
   const [lead, ...restParas] = profile.bioLong;
 
   return (
-    <Section id="about" index="01" label="About" ball="yellow">
+    <Section id="about" index="01" label="About" ball="yellow" tone="amber">
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-20 xl:gap-28">
         {/* Bio: the opening paragraph reads at lead size, the rest at body size. */}
         <Reveal stagger className="max-w-[62ch] lg:pt-2">

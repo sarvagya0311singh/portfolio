@@ -10,6 +10,7 @@ export function Journey() {
       index="02"
       label="My Journey"
       ball="green"
+      tone="baize"
       title="How I got here — and where it's still going."
     >
       <JourneyTimeline />

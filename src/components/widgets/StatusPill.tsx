@@ -14,7 +14,13 @@ const AVAILABILITY: Record<Availability, { text: string; dot: string }> = {
  * IANA timezone so it stays correct across DST for any viewer. The status is
  * carried by text, not by the dot colour alone.
  */
-export function StatusPill({ className, showTime = true }: { className?: string; showTime?: boolean }) {
+export function StatusPill({
+  className,
+  showTime = true,
+}: {
+  className?: string;
+  showTime?: boolean;
+}) {
   const status = AVAILABILITY[profile.availability];
   const { time, hint } = useLocalTime(profile.timezone);
   const city = profile.location.split(',')[0] ?? profile.location;

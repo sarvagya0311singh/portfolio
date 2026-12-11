@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
+import { FlipNumber } from '@/components/primitives/FlipNumber';
+import { play as sfx } from '@/lib/sound';
+import { unlock } from '@/lib/achievements';
 
 /**
  * A playable snooker table.
@@ -122,7 +125,9 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
     tone: 'info',
   });
   const [power, setPower] = useState(0);
-  const api = useRef<{ restart: () => void; focus: () => void } | null>(null);
+  const api = useRef<{ restart: () => void; focus: () => void; replay: () => void } | null>(null);
+  const [canReplay, setCanReplay] = useState(false);
+  const [replaying, setReplaying] = useState(false);
 
   // Best score, per browser.
   useEffect(() => {
@@ -169,6 +174,14 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
     let rolling = false;
     let active = false;
     let potsThisShot: Kind[] = [];
+    // Shot replay: every frame of the current shot is recorded; a shot that
+    // pots something can be replayed at half speed with trails.
+    type Frame = { id: number; x: number; y: number; on: boolean }[];
+    let recording: Frame[] = [];
+    let lastShot: Frame[] = [];
+    let replay: { frames: Frame[]; i: number } | null = null;
+    const snapshot = (): Frame =>
+      balls.map((b) => ({ id: b.id, x: b.x, y: b.y, on: b.state === 'table' }));
     let foulThisShot = false;
 
     const cue = () => balls.find((b) => b.kind === 'cue')!;
@@ -320,9 +333,50 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
       ctx.lineCap = 'butt';
     };
 
+    const drawReplay = () => {
+      if (!replay) return;
+      const idx = Math.min(replay.frames.length - 1, Math.floor(replay.i));
+      const frame = replay.frames[idx]!;
+      // trails: the path each ball has taken so far, fading toward the start
+      for (const b of frame) {
+        const kind = balls.find((x) => x.id === b.id)?.kind ?? 'red';
+        const first = replay.frames[0]!.find((f) => f.id === b.id)!;
+        if (Math.hypot(first.x - b.x, first.y - b.y) < 2) continue;
+        ctx.strokeStyle = kind === 'cue' ? 'rgba(244,237,218,0.55)' : `${COLOR[kind]}aa`;
+        ctx.lineWidth = Math.max(1.5, S(3));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        let started = false;
+        for (let j = 0; j <= idx; j += 2) {
+          const p = replay.frames[j]!.find((f) => f.id === b.id)!;
+          if (!started) ctx.moveTo(S(p.x), S(p.y));
+          else ctx.lineTo(S(p.x), S(p.y));
+          started = true;
+          if (!p.on) break;
+        }
+        ctx.stroke();
+      }
+      for (const b of frame) {
+        if (!b.on) continue;
+        const kind = balls.find((x) => x.id === b.id)?.kind ?? 'red';
+        const sp = sprites.get(kind)!;
+        const size = sp.width / dpr;
+        ctx.drawImage(sp, S(b.x) - size / 2, S(b.y) - size / 2, size, size);
+      }
+      ctx.font = `800 ${Math.round(S(26))}px 'Big Shoulders', 'Arial Narrow', sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(243,193,58,0.95)';
+      ctx.fillText('REPLAY · ½ SPEED', S(24), S(18));
+    };
+
     const draw = (now: number) => {
       ctx.clearRect(0, 0, cssW, cssH);
       drawCloth();
+      if (replay) {
+        drawReplay();
+        return;
+      }
       const R = BR * scale;
       for (const b of balls) {
         if (b.state === 'potted') continue;
@@ -408,9 +462,11 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
             b.vy = 0;
             if (b.kind === 'cue') {
               foulThisShot = true;
+              sfx('foul');
               flashes.push({ x: p.x, y: p.y, t0: now, text: 'Foul −4', good: false });
             } else {
               potsThisShot.push(b.kind);
+              sfx('pot');
               flashes.push({ x: p.x, y: p.y, t0: now, text: `+${VALUE[b.kind]}`, good: true });
             }
             break;
@@ -421,10 +477,12 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
         if (!near) {
           if (b.x < BR || b.x > L - BR) {
             b.x = Math.max(BR, Math.min(L - BR, b.x));
+            if (Math.abs(b.vx) > 1) sfx('cushion', Math.abs(b.vx) / 22);
             b.vx = -b.vx * CUSHION;
           }
           if (b.y < BR || b.y > HT - BR) {
             b.y = Math.max(BR, Math.min(HT - BR, b.y));
+            if (Math.abs(b.vy) > 1) sfx('cushion', Math.abs(b.vy) / 22);
             b.vy = -b.vy * CUSHION;
           }
         } else {
@@ -452,6 +510,7 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
           c.y += (ny * overlap) / 2;
           const rel = (a.vx - c.vx) * nx + (a.vy - c.vy) * ny;
           if (rel <= 0) continue;
+          if (rel > 0.4) sfx('clack', rel / 18);
           const imp = rel * 0.97;
           a.vx -= imp * nx;
           a.vy -= imp * ny;
@@ -482,7 +541,16 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
     /** End of a shot: total up what went down, then hand the table back. */
     const endShot = () => {
       rolling = false;
+      recording.push(snapshot());
       const pts = potsThisShot.reduce((n, k) => n + VALUE[k], 0);
+      if (potsThisShot.length) {
+        lastShot = recording;
+        setCanReplay(true);
+        unlock('first-pot');
+        if (potsThisShot.includes('black')) unlock('black');
+      }
+      if (foulThisShot) unlock('scratch');
+      recording = [];
       score = Math.max(0, score + pts - (foulThisShot ? 4 : 0));
       if (score > best) {
         best = score;
@@ -494,6 +562,7 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
       }
       const remaining = left();
       if (remaining === 0) {
+        unlock('clearance');
         setStatus({ text: `Table cleared! ${score} points in ${shots} shots.`, tone: 'good' });
       } else if (foulThisShot) {
         setStatus({ text: 'Foul: the white went in (−4). It’s back in the D.', tone: 'bad' });
@@ -519,6 +588,20 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
       const k = last ? Math.min(3, (t - last) / 16.67) : 1;
       last = t;
       let moving = false;
+      if (replay) {
+        replay.i += 0.5 * k; // half speed
+        draw(t);
+        if (replay.i >= replay.frames.length - 1) {
+          replay = null;
+          setReplaying(false);
+          draw(t);
+          last = 0;
+          return;
+        }
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      if (rolling) recording.push(snapshot());
       if (rolling) {
         // Adaptive sub-steps: no ball moves more than a fifth of its radius per
         // step, so contacts are caught at the surface. With coarse steps a fast
@@ -593,11 +676,13 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
       setPower(0);
       rolling = true;
       shots += 1;
+      recording = [snapshot()];
+      setCanReplay(false);
       publish();
       setStatus({ text: 'Rolling…', tone: 'info' });
       wake();
     };
-    const canAim = () => active && !rolling && cue().state === 'table' && left() > 0;
+    const canAim = () => active && !rolling && !replay && cue().state === 'table' && left() > 0;
 
     const onMove = (e: PointerEvent) => {
       if (!canAim()) return;
@@ -655,6 +740,11 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
     canvas.addEventListener('keyup', onKey);
 
     const restart = () => {
+      replay = null;
+      lastShot = [];
+      recording = [];
+      setCanReplay(false);
+      setReplaying(false);
       balls = rack();
       flashes = [];
       score = 0;
@@ -680,6 +770,12 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
 
     api.current = {
       restart,
+      replay: () => {
+        if (!lastShot.length || rolling) return;
+        replay = { frames: lastShot, i: 0 };
+        setReplaying(true);
+        wake();
+      },
       focus: () => {
         active = true;
         canvas.focus({ preventScroll: true });
@@ -785,23 +881,42 @@ export function SnookerGame({ onPlayingChange }: { onPlayingChange?: (on: boolea
         <dl className="snooker-stats">
           <div>
             <dt>Score</dt>
-            <dd key={`s-${stats.score}`} className="score-pop">
-              {stats.score}
+            <dd>
+              <FlipNumber value={stats.score} />
             </dd>
           </div>
           <div>
             <dt>Shots</dt>
-            <dd>{stats.shots}</dd>
+            <dd>
+              <FlipNumber value={stats.shots} />
+            </dd>
           </div>
           <div>
             <dt>Balls left</dt>
-            <dd>{stats.left}</dd>
+            <dd>
+              <FlipNumber value={stats.left} />
+            </dd>
           </div>
           <div>
             <dt>Best</dt>
-            <dd>{stats.best}</dd>
+            <dd>
+              <FlipNumber value={stats.best} />
+            </dd>
           </div>
         </dl>
+        {canReplay && (
+          <button
+            type="button"
+            onClick={() => api.current?.replay()}
+            disabled={replaying}
+            className="snooker-restart snooker-replay"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.5v15l12-7.5-12-7.5z" />
+            </svg>
+            {replaying ? 'Replaying…' : 'Replay shot'}
+          </button>
+        )}
         <div className="snooker-power" aria-hidden="true">
           <span style={{ transform: `scaleX(${power})` }} />
         </div>

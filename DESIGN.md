@@ -95,3 +95,39 @@ a static grid.
     returns to the D.
   - Physics use adaptive sub-steps (≤ ⅕ ball radius per step), so cut shots leave on the right
     line. The best score is stored per browser.
+
+## Colour direction A: "the colours, potted in order" (Dec 2026)
+
+Each section takes a deep version of its ball colour; `<main>` is painted by `ScrollTint`, which
+blends between neighbouring sections as you scroll (and updates the phone's theme colour).
+Without JS each section paints its own colour.
+
+| Section | Tone | Background | Accent |
+|---|---|---|---|
+| Hero | hall | `#120b08` (mahogany shadow) | yellow |
+| About | `tone-amber` | `#3a2a0e` | `#f3c13a` |
+| Journey | `tone-baize` | `#0e3a28` | `#7fe0a8` |
+| Projects | `tone-mahogany` (ivory cards) | `#2b150d` | `#ff8b75` |
+| Skills | `tone-royal` | `#102456` | `#8cc4ff` |
+| Connect | `tone-plum` | `#3a1028` | `#f4a3c4` |
+| Footer | black | `#0b0806` | gold |
+
+Contrast measured on every tone: text ≥ 10.9:1, secondary ≥ 9.3:1, muted ≥ 6.3:1, accent ≥ 7.6:1.
+
+## Motion and interaction kit
+
+- `SlidingTabs`: one pill slides to the selected tab (Skills filters, case-study tabs). Full
+  tab semantics and arrow keys.
+- `FlipNumber`: split-flap digits for every score and timer.
+- Section titles drift sideways with scroll (`useScroll` on the heading row).
+- Projects: on desktop the section pins and scroll drives the cards sideways; phones and
+  reduced motion get a snap carousel instead.
+- Case study: Overview · Architecture · Challenges · Screens tabs (swipe on touch). The cover
+  morphs from the card via the View Transitions API (`viewTransition` links +
+  `view-transition-name: cover-<slug>`).
+- `Tilt`: 3D tilt with glare on project covers (fine pointers only).
+- `lib/sound.ts`: synthesised sounds (no files), off by default, with a toggle near the console.
+- `lib/achievements.ts`: nine badges with a toast on unlock, listed by the console's
+  `achievements` command.
+- Snooker shot replay: potting shots are recorded and can be replayed at half speed with
+  trails.

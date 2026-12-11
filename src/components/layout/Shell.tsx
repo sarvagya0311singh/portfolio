@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useRef } from 'react';
+import { useIsomorphicLayoutEffect } from '@/hooks/useIsomorphicLayoutEffect';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'motion/react';
 import { Footer } from './Footer';
@@ -6,6 +7,8 @@ import { SkipLink } from './SkipLink';
 import { SectionNav } from './SectionNav';
 import { Cursor } from './Cursor';
 import { Console } from './Console';
+import { ScrollTint } from './ScrollTint';
+import { AchievementToasts, SoundToggle } from './Extras';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 /**
@@ -27,7 +30,10 @@ export function Shell() {
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
-  useEffect(() => {
+  // Layout effect, not effect: the scroll reset must land before the browser
+  // captures the new page for a view transition, or the morph starts from the
+  // old scroll position and then jumps.
+  useIsomorphicLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -39,7 +45,9 @@ export function Shell() {
         return;
       }
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    // 'instant', not 'auto': 'auto' inherits the page's CSS smooth scrolling, which
+    // made every route change glide up from the old position.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     mainRef.current?.querySelector<HTMLElement>('h1')?.focus();
   }, [location.pathname, location.hash, reduced]);
 
@@ -47,6 +55,7 @@ export function Shell() {
     <LazyMotion features={domAnimation} strict>
       <SkipLink />
       {location.pathname === '/' && <SectionNav />}
+      <ScrollTint enabled={location.pathname === '/'} />
       <main
         id="main"
         ref={mainRef}
@@ -62,6 +71,8 @@ export function Shell() {
       </main>
       <Footer />
       <Console />
+      <SoundToggle />
+      <AchievementToasts />
       <div aria-hidden="true" className="film-grain" />
       <Cursor />
     </LazyMotion>

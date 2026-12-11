@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
+import { FlipNumber } from '@/components/primitives/FlipNumber';
+import { play } from '@/lib/sound';
+import { unlock } from '@/lib/achievements';
 
 /**
  * The About photo, as a sliding puzzle.
@@ -96,6 +99,7 @@ export function PhotoPuzzle({ src, alt, caption }: { src: string; alt: string; c
       [next[gap], next[pos]] = [next[pos]!, next[gap]!];
       setBoard(next);
       setMoves((m) => m + 1);
+      play('tick');
       const t0 = startedAt ?? Date.now();
       if (startedAt === null) setStartedAt(t0);
       if (isSolved(next)) {
@@ -103,6 +107,8 @@ export function PhotoPuzzle({ src, alt, caption }: { src: string; alt: string; c
         setElapsed(total);
         setPhase('solved');
         const m = moves + 1;
+        unlock('puzzle');
+        if (m < 40) unlock('puzzle-fast');
         if (best === null || m < best) {
           setBest(m);
           try {
@@ -218,15 +224,21 @@ export function PhotoPuzzle({ src, alt, caption }: { src: string; alt: string; c
             <dl className="puzzle-stats">
               <div>
                 <dt>Moves</dt>
-                <dd>{moves}</dd>
+                <dd>
+                  <FlipNumber value={moves} />
+                </dd>
               </div>
               <div>
                 <dt>Time</dt>
-                <dd>{fmt(elapsed)}</dd>
+                <dd>
+                  <FlipNumber value={fmt(elapsed)} />
+                </dd>
               </div>
               <div>
                 <dt>Best</dt>
-                <dd>{best ?? '–'}</dd>
+                <dd>
+                  <FlipNumber value={best ?? '–'} />
+                </dd>
               </div>
             </dl>
             <div className="puzzle-actions">

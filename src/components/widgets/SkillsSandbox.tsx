@@ -3,6 +3,10 @@ import { skills } from '@/content/skills';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/cn';
+import { SlidingTabs } from '@/components/primitives/SlidingTabs';
+import { FlipNumber } from '@/components/primitives/FlipNumber';
+import { play } from '@/lib/sound';
+import { unlock } from '@/lib/achievements';
 import type { SkillLevel } from '@/types/content';
 
 type Macro = 'DEV' | 'BACKEND' | 'CLOUD' | 'TOOLS';
@@ -59,6 +63,9 @@ export function SkillsSandbox() {
   const [filter, setFilter] = useState<Filter>('ALL');
   const [physicsOn, setPhysicsOn] = useState(false);
   const [pots, setPots] = useState(0);
+  useEffect(() => {
+    if (pots >= 5) unlock('skills-5');
+  }, [pots]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -281,6 +288,7 @@ export function SkillsSandbox() {
                 Composite.remove(world, body);
                 live.delete(body.id);
                 setPots((n) => n + 1);
+                play('pot');
                 celebrate(hit);
                 continue;
               }
@@ -339,35 +347,13 @@ export function SkillsSandbox() {
   return (
     <div>
       {/* Filters */}
-      <div
-        className="mb-7 flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label="Filter skills"
-      >
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => setFilter(f)}
-            aria-pressed={filter === f}
-            className={cn(
-              'inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold uppercase tracking-[0.08em] [transition:background-color_200ms_ease,border-color_200ms_ease,color_200ms_ease,transform_160ms_var(--ease-out-quart)] active:scale-[0.97]',
-              filter === f
-                ? 'border-accent bg-accent text-accent-fg'
-                : 'border-hairline-strong text-fg hover:border-fg'
-            )}
-          >
-            {f}
-            <span
-              className={cn(
-                'font-mono text-xs font-normal tnum',
-                filter === f ? 'text-accent-fg/70' : 'text-muted'
-              )}
-            >
-              {countFor(f)}
-            </span>
-          </button>
-        ))}
+      <div className="mb-7 flex flex-wrap items-center gap-3">
+        <SlidingTabs
+          label="Filter skills"
+          items={FILTERS.map((f) => ({ key: f, label: f, meta: countFor(f) }))}
+          value={filter}
+          onChange={setFilter}
+        />
         {physicsOn && (
           <span className="ml-auto hidden items-center gap-4 self-center text-sm text-secondary sm:inline-flex">
             Drag · throw · double-click = shockwave
@@ -378,12 +364,10 @@ export function SkillsSandbox() {
               <span className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-[#c3cbbb]">
                 Pots
               </span>
-              <span
-                key={pots}
-                className="score-pop display text-xl leading-none text-[var(--ball-yellow)] tnum"
-              >
-                {pots}
-              </span>
+              <FlipNumber
+                value={pots}
+                className="display text-xl leading-none text-[var(--ball-yellow)] tnum"
+              />
             </span>
           </span>
         )}
