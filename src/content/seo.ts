@@ -38,7 +38,7 @@ const base = {
   resume: {
     title: `Resume — ${profile.name}`,
     description:
-      'Web-native, print-ready resume for Sarvagya Singh: senior frontend engineer and team lead. Experience, projects, skills and education, with a PDF download.',
+      'Web-native, print-ready resume for Sarvagya Singh: full-stack engineer and team lead. Experience, projects, skills and education, with a PDF download.',
     path: '/resume',
     ogImage: '/og/resume.png',
   },
@@ -57,10 +57,11 @@ export function caseStudySeo(slug: string): SeoMeta {
   if (!project) return base.work;
   const top = project.metrics[0];
   const metricSuffix = top ? ` ${top.value} ${top.label}.` : '';
-  const description = `${project.title}: ${project.tagline}${metricSuffix} A case study by ${profile.name}.`.slice(
-    0,
-    159
-  );
+  const description =
+    `${project.title}: ${project.tagline}${metricSuffix} A case study by ${profile.name}.`.slice(
+      0,
+      159
+    );
   return {
     title: `${project.title} — ${profile.name}`,
     description,

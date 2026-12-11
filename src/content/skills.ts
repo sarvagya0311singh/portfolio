@@ -8,6 +8,7 @@ export const skills: SkillGroup[] = [
       { name: 'TypeScript', level: 'core' },
       { name: 'HTML5', level: 'core' },
       { name: 'CSS3', level: 'core' },
+      { name: 'Python', level: 'working' },
       { name: 'C++', level: 'familiar' },
     ],
   },
@@ -29,6 +30,7 @@ export const skills: SkillGroup[] = [
       { name: 'Node.js', level: 'working' },
       { name: 'Express.js', level: 'working' },
       { name: 'REST APIs', level: 'working' },
+      { name: 'FastAPI', level: 'familiar' },
     ],
   },
   {
