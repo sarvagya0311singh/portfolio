@@ -11,7 +11,7 @@ blocks the site from running — it all has a sensible default or a graceful emp
       build-time rate limit), then add a GitHub entry to `profile.socials` in
       `src/content/profile.ts`. Re-run `npm run build` (or the prebuild) to snapshot it.
 - [ ] **Deployment origin.** Canonical URLs, OG image URLs, JSON-LD and the sitemap use
-      `VITE_SITE_URL`. It currently defaults to `https://sarvagya-singh.vercel.app`. Set the
+      `VITE_SITE_URL`. It currently defaults to `https://sarvagyasingh.vercel.app`. Set the
       real origin (no trailing slash) before deploying, or link previews and canonicals will
       point at the wrong host. Edit the default in `src/content/seo.ts` too if you like.
 - [ ] **Project years.** WanderPlot is marked `2026` (it's current and uses Next.js 16) and

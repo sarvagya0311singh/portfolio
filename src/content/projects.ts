@@ -16,7 +16,7 @@ export const projects: Project[] = [
     links: [
       {
         label: 'Live demo',
-        href: 'https://client-production-d98bf824.up.railway.app/',
+        href: 'https://royal-fortune-slot.up.railway.app/',
         kind: 'live',
       },
     ],
@@ -171,7 +171,7 @@ export const projects: Project[] = [
       },
       { value: '1', label: 'Gemini call per plan', note: 'Redis single-flight coalescing' },
     ],
-    links: [{ label: 'Live site', href: 'https://wanderplot-opal.vercel.app/', kind: 'live' }],
+    links: [{ label: 'Live site', href: 'https://wanderplot-trip.vercel.app/', kind: 'live' }],
     featured: true,
     cover: {
       src: '/projects/wanderplot.jpg',

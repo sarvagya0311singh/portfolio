@@ -6,9 +6,10 @@ import { projects } from './projects';
  * Absolute site origin, used for canonical + OG URLs. Set VITE_SITE_URL at build
  * time to the real deployment origin (no trailing slash). See TODO.md.
  */
-export const SITE_URL: string = (
-  import.meta.env.VITE_SITE_URL ?? 'https://sarvagya-singh.vercel.app'
-).replace(/\/$/, '');
+// `||`, not `??`: an empty or bare "/" VITE_SITE_URL (as the Vercel project
+// had) must still fall back to the real origin, or canonical/OG URLs break.
+export const SITE_URL: string =
+  (import.meta.env.VITE_SITE_URL || '').replace(/\/+$/, '') || 'https://sarvagyasingh.vercel.app';
 
 export const absoluteUrl = (path: string): string =>
   `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;

@@ -6,10 +6,9 @@ import { dirname, resolve } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(__dirname, '../dist');
 
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://sarvagya-singh.vercel.app').replace(
-  /\/$/,
-  ''
-);
+// Blank or bare "/" values fall back to the real origin (see src/content/seo.ts).
+const SITE_URL =
+  (process.env.VITE_SITE_URL || '').replace(/\/+$/, '') || 'https://sarvagyasingh.vercel.app';
 
 // Derive routes from the prerendered output: every dir/index.html + top-level *.html.
 async function discoverRoutes() {
@@ -63,7 +62,9 @@ Sitemap: ${SITE_URL}/sitemap.xml
   try {
     await writeFile(resolve(DIST, 'sitemap.xml'), sitemap);
     await writeFile(resolve(DIST, 'robots.txt'), robots);
-    console.log(`[gen-sitemap] wrote sitemap (${routes.length} routes) + robots.txt for ${SITE_URL}`);
+    console.log(
+      `[gen-sitemap] wrote sitemap (${routes.length} routes) + robots.txt for ${SITE_URL}`
+    );
   } catch (err) {
     console.warn('[gen-sitemap] could not write (is dist/ present?):', String(err));
   }
